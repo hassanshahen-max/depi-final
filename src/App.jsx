@@ -62,7 +62,7 @@ function ProtectedRoute({ allowedRoles, children }) {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <LoadingSpinner size="lg" text="Loading your dashboard..." />
+        <LoadingSpinner size="lg" text="جارٍ تحميل لوحة التحكم..." />
       </div>
     );
   }
@@ -84,7 +84,7 @@ function GuestOnlyRoute({ children }) {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <LoadingSpinner size="md" text="Checking session..." />
+        <LoadingSpinner size="md" text="جارٍ التحقق من الجلسة..." />
       </div>
     );
   }
@@ -101,22 +101,22 @@ function NotFoundPage() {
     <div className="min-h-[70vh] flex items-center justify-center bg-gray-50 pt-20 px-4">
       <div className="text-center max-w-md">
         <p className="text-6xl font-bold gradient-text mb-3">404</p>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Page Not Found</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">الصفحة غير موجودة</h1>
         <p className="text-sm text-gray-600 mb-6">
-          The page you're looking for doesn't exist or has been moved.
+          الصفحة التي تبحث عنها غير موجودة أو تم نقلها.
         </p>
         <div className="flex justify-center gap-3">
           <Link
             to="/"
             className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl shadow-md hover:from-primary-700 hover:to-accent-700 transition-all"
           >
-            Go Home
+            العودة إلى الرئيسية
           </Link>
           <Link
             to="/doctors"
             className="px-5 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
           >
-            Browse Doctors
+            تصفح الأطباء
           </Link>
         </div>
       </div>

@@ -13,10 +13,10 @@ export default function DoctorAvatar({ name, gender, size = 'md' }) {
 
   const initials = name
     ?.split(' ')
-    .filter((n) => n !== 'Dr.')
+    .filter((n) => !['Dr.', 'د.', 'دكتور', 'دكتورة'].includes(n))
     .map((n) => n.charAt(0))
     .join('')
-    .slice(0, 2) || 'DR';
+    .slice(0, 2) || 'ط';
 
   return (
     <div className={`${sizes[size]} rounded-2xl bg-gradient-to-br ${colors} flex items-center justify-center shrink-0 shadow-md`}>

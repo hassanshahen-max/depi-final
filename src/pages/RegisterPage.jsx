@@ -37,24 +37,24 @@ export default function RegisterPage() {
     const val = (value ?? '').trim();
     switch (field) {
       case 'name':
-        if (!val) return 'Full name is required';
-        if (val.length < 2) return 'Name must be at least 2 characters';
+        if (!val) return 'الاسم الكامل مطلوب';
+        if (val.length < 2) return 'يجب ألا يقل الاسم عن حرفين';
         return '';
       case 'email':
-        if (!val) return 'Email address is required';
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return 'Please enter a valid email address';
+        if (!val) return 'البريد الإلكتروني مطلوب';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return 'يرجى إدخال بريد إلكتروني صحيح';
         return '';
       case 'phone':
-        if (!val) return 'Phone number is required';
-        if (val.replace(/\D/g, '').length < 7) return 'Please enter a valid phone number';
+        if (!val) return 'رقم الهاتف مطلوب';
+        if (val.replace(/\D/g, '').length < 7) return 'يرجى إدخال رقم هاتف صحيح';
         return '';
       case 'password':
-        if (!value) return 'Password is required';
-        if (value.length < 6) return 'Password must be at least 6 characters';
+        if (!value) return 'كلمة المرور مطلوبة';
+        if (value.length < 6) return 'يجب ألا تقل كلمة المرور عن ٦ أحرف';
         return '';
       case 'confirmPassword':
-        if (!value) return 'Please confirm your password';
-        if (value !== currentForm.password) return 'Passwords do not match';
+        if (!value) return 'يرجى تأكيد كلمة المرور';
+        if (value !== currentForm.password) return 'كلمتا المرور غير متطابقتين';
         return '';
       default:
         return '';
@@ -107,20 +107,24 @@ export default function RegisterPage() {
         phone: form.phone.trim(),
         gender: form.gender,
         password: form.password,
-        address: 'New York, NY',
+        address: 'نيويورك، نيويورك',
         dateOfBirth: '',
       });
       if (result.success) {
         navigate('/dashboard', { replace: true });
       } else {
-        setServerError(result.error || 'Unable to create account');
+        setServerError(
+          result.error === 'Email already registered'
+            ? 'هذا البريد الإلكتروني مسجل بالفعل'
+            : result.error || 'تعذر إنشاء الحساب'
+        );
       }
       setLoading(false);
     }, 350);
   };
 
   const inputClass = (field, hasRightIcon = false) =>
-    `w-full pl-10 ${hasRightIcon ? 'pr-11' : 'pr-4'} py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 transition-all ${
+    `w-full ps-10 ${hasRightIcon ? 'pe-11' : 'pe-4'} py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 transition-all ${
       errors[field] && touched[field]
         ? 'border-red-400 focus:ring-red-200'
         : 'border-gray-200 focus:ring-primary-500 focus:border-transparent'
@@ -135,7 +139,7 @@ export default function RegisterPage() {
             className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-primary-700 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Home
+            العودة إلى الصفحة الرئيسية
           </Link>
           <Link to="/" className="inline-flex items-center gap-2">
             <div className="w-9 h-9 bg-gradient-to-br from-primary-500 to-accent-500 rounded-xl flex items-center justify-center shadow-md">
@@ -148,8 +152,8 @@ export default function RegisterPage() {
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-7 sm:p-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Create Patient Account</h1>
-          <p className="text-sm text-gray-500 mb-6">Join MediCare to book and manage clinic appointments</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">إنشاء حساب مريض</h1>
+          <p className="text-sm text-gray-500 mb-6">انضم إلى ميدي كير لحجز مواعيد العيادات وإدارتها</p>
 
           {serverError && (
             <div role="alert" className="mb-5 p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2.5">
@@ -161,10 +165,10 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label htmlFor="reg-name" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Full Name
+                الاسم الكامل
               </label>
               <div className="relative">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <User className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 <input
                   ref={fieldRefs.name}
                   id="reg-name"
@@ -177,7 +181,7 @@ export default function RegisterPage() {
                   onBlur={() => handleBlur('name')}
                   aria-invalid={Boolean(errors.name && touched.name)}
                   aria-describedby={errors.name && touched.name ? 'reg-name-error' : undefined}
-                  placeholder="Alex Morgan"
+                  placeholder="أحمد علي"
                   className={inputClass('name')}
                 />
               </div>
@@ -190,10 +194,10 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Email Address
+                البريد الإلكتروني
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <Mail className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 <input
                   ref={fieldRefs.email}
                   id="reg-email"
@@ -223,10 +227,10 @@ export default function RegisterPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="reg-phone" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Phone Number
+                  رقم الهاتف
                 </label>
                 <div className="relative">
-                  <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                  <Phone className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                   <input
                     ref={fieldRefs.phone}
                     id="reg-phone"
@@ -252,7 +256,7 @@ export default function RegisterPage() {
 
               <div>
                 <label htmlFor="reg-gender" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Gender
+                  الجنس
                 </label>
                 <select
                   id="reg-gender"
@@ -261,19 +265,19 @@ export default function RegisterPage() {
                   onChange={(e) => updateField('gender', e.target.value)}
                   className="w-full px-3.5 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 >
-                  <option value="prefer-not-to-say">Prefer not to say</option>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
+                  <option value="prefer-not-to-say">أفضل عدم الإفصاح</option>
+                  <option value="female">أنثى</option>
+                  <option value="male">ذكر</option>
                 </select>
               </div>
             </div>
 
             <div>
               <label htmlFor="reg-password" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Password
+                كلمة المرور
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 <input
                   ref={fieldRefs.password}
                   id="reg-password"
@@ -286,21 +290,21 @@ export default function RegisterPage() {
                   onBlur={() => handleBlur('password')}
                   aria-invalid={Boolean(errors.password && touched.password)}
                   aria-describedby={errors.password && touched.password ? 'reg-password-error' : 'reg-password-hint'}
-                  placeholder="Minimum 6 characters"
+                  placeholder="٦ أحرف على الأقل"
                   className={inputClass('password', true)}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-pressed={showPassword}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-md cursor-pointer"
+                  aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-md cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
               <p id="reg-password-hint" className="text-[11px] text-gray-400 mt-1">
-                Must be at least 6 characters long.
+                يجب ألا يقل الطول عن ٦ أحرف.
               </p>
               {errors.password && touched.password && (
                 <p id="reg-password-error" role="alert" className="text-xs text-red-600 mt-1">
@@ -311,10 +315,10 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="reg-confirm-password" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Confirm Password
+                تأكيد كلمة المرور
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 <input
                   ref={fieldRefs.confirmPassword}
                   id="reg-confirm-password"
@@ -329,15 +333,15 @@ export default function RegisterPage() {
                   aria-describedby={
                     errors.confirmPassword && touched.confirmPassword ? 'reg-confirm-error' : undefined
                   }
-                  placeholder="Re-enter your password"
+                  placeholder="أعد إدخال كلمة المرور"
                   className={inputClass('confirmPassword', true)}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((s) => !s)}
                   aria-pressed={showConfirmPassword}
-                  aria-label={showConfirmPassword ? 'Hide password confirmation' : 'Show password confirmation'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-md cursor-pointer"
+                  aria-label={showConfirmPassword ? 'إخفاء تأكيد كلمة المرور' : 'إظهار تأكيد كلمة المرور'}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-md cursor-pointer"
                 >
                   {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -351,7 +355,7 @@ export default function RegisterPage() {
 
             <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-xl text-xs text-gray-500">
               <CheckCircle2 className="w-4 h-4 text-primary-600 shrink-0" />
-              <span>Demo registration saves your profile locally in your browser.</span>
+              <span>يحفظ التسجيل التجريبي ملفك الشخصي محليًا في متصفحك.</span>
             </div>
 
             <button
@@ -359,14 +363,14 @@ export default function RegisterPage() {
               disabled={loading}
               className="w-full py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl hover:from-primary-700 hover:to-accent-700 transition-all shadow-md hover:shadow-lg disabled:opacity-60 cursor-pointer"
             >
-              {loading ? 'Creating Account...' : 'Create Account'}
+              {loading ? 'جارٍ إنشاء الحساب...' : 'إنشاء حساب'}
             </button>
           </form>
 
           <p className="text-sm text-gray-500 text-center mt-6">
-            Already have an account?{' '}
+            لديك حساب بالفعل؟{' '}
             <Link to="/login" className="text-primary-600 font-semibold hover:text-primary-700">
-              Sign In
+              تسجيل الدخول
             </Link>
           </p>
         </div>

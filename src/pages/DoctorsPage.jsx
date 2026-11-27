@@ -85,10 +85,10 @@ export default function DoctorsPage() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
-            Find Your <span className="gradient-text">Doctor</span>
+            اعثر على <span className="gradient-text">طبيبك</span>
           </h1>
           <p className="text-gray-600">
-            Browse our network of {doctors.length}+ qualified medical professionals.
+            تصفح دليلنا الذي يضم أكثر من {doctors.length} من الأطباء المؤهلين.
           </p>
         </div>
 
@@ -97,13 +97,13 @@ export default function DoctorsPage() {
           <div className="flex flex-col md:flex-row gap-3">
             {/* Search */}
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
-                placeholder="Search by doctor name or specialty..."
+                placeholder="ابحث باسم الطبيب أو التخصص..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                className="w-full ps-10 pe-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
               />
             </div>
 
@@ -112,14 +112,14 @@ export default function DoctorsPage() {
               <select
                 value={specialty}
                 onChange={(e) => setSpecialty(e.target.value)}
-                className="appearance-none w-full md:w-48 pl-4 pr-10 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
+                className="appearance-none w-full md:w-48 ps-4 pe-10 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
               >
-                <option value="">All Specialties</option>
+                <option value="">جميع التخصصات</option>
                 {specialties.map((s) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+              <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             </div>
 
             {/* Sort */}
@@ -127,15 +127,15 @@ export default function DoctorsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="appearance-none w-full md:w-44 pl-4 pr-10 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
+                className="appearance-none w-full md:w-44 ps-4 pe-10 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
               >
-                <option value="rating">Top Rated</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="experience">Most Experienced</option>
-                <option value="name">Name A-Z</option>
+                <option value="rating">الأعلى تقييمًا</option>
+                <option value="price-low">السعر: من الأقل إلى الأعلى</option>
+                <option value="price-high">السعر: من الأعلى إلى الأقل</option>
+                <option value="experience">الأكثر خبرة</option>
+                <option value="name">الاسم (أ-ي)</option>
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+              <ChevronDown className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             </div>
 
             {/* More Filters Toggle */}
@@ -148,7 +148,7 @@ export default function DoctorsPage() {
               }`}
             >
               <SlidersHorizontal className="w-4 h-4" />
-              Filters
+              عوامل التصفية
             </button>
           </div>
 
@@ -156,17 +156,17 @@ export default function DoctorsPage() {
           {showFilters && (
             <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-4 animate-slideDown">
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1.5">Max Price ($)</label>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">أعلى سعر (دولار)</label>
                 <input
                   type="number"
-                  placeholder="e.g. 150"
+                  placeholder="مثال: ١٥٠"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(e.target.value)}
                   className="w-32 px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1.5">Min Rating</label>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">أقل تقييم</label>
                 <div className="flex gap-1">
                   {[4.0, 4.5, 4.7, 4.9].map((r) => (
                     <button
@@ -191,10 +191,10 @@ export default function DoctorsPage() {
         {/* Active Filters Tags */}
         {hasActiveFilters && (
           <div className="flex flex-wrap items-center gap-2 mb-6">
-            <span className="text-sm text-gray-500">Active filters:</span>
+            <span className="text-sm text-gray-500">عوامل التصفية النشطة:</span>
             {search && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary-50 text-primary-700 text-xs font-medium rounded-full">
-                Search: {search}
+                البحث: {search}
                 <button onClick={() => setSearch('')}><X className="w-3 h-3" /></button>
               </span>
             )}
@@ -206,13 +206,13 @@ export default function DoctorsPage() {
             )}
             {maxPrice && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary-50 text-primary-700 text-xs font-medium rounded-full">
-                Max ${maxPrice}
+                الحد الأقصى: {maxPrice} دولار
                 <button onClick={() => setMaxPrice('')}><X className="w-3 h-3" /></button>
               </span>
             )}
             {minRating && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary-50 text-primary-700 text-xs font-medium rounded-full">
-                Rating ≥ {minRating}
+                التقييم: {minRating} فأعلى
                 <button onClick={() => setMinRating('')}><X className="w-3 h-3" /></button>
               </span>
             )}
@@ -220,14 +220,14 @@ export default function DoctorsPage() {
               onClick={clearFilters}
               className="text-xs text-red-500 hover:text-red-700 font-medium transition-colors"
             >
-              Clear All
+              مسح الكل
             </button>
           </div>
         )}
 
         {/* Results Count */}
         <p className="text-sm text-gray-500 mb-4">
-          Showing {filteredDoctors.length} of {doctors.length} doctors
+          عرض {filteredDoctors.length} من أصل {doctors.length} طبيبًا
         </p>
 
         {/* Doctor Grid */}
@@ -241,14 +241,14 @@ export default function DoctorsPage() {
           </div>
         ) : (
           <EmptyState
-            title="No doctors found"
-            description="Try adjusting your search criteria or clearing filters to see more results."
+            title="لم يتم العثور على أطباء"
+            description="جرّب تعديل كلمات البحث أو مسح عوامل التصفية لعرض نتائج أخرى."
             action={
               <button
                 onClick={clearFilters}
                 className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-xl hover:bg-primary-700 transition-colors"
               >
-                Clear Filters
+                مسح عوامل التصفية
               </button>
             }
           />

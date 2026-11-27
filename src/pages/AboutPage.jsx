@@ -9,99 +9,97 @@ export default function AboutPage() {
   const coreValues = [
     {
       icon: Shield,
-      title: 'Trust & Verification',
-      description: 'Every specialist profile undergoes strict credential verification so patients can book with complete confidence.',
+      title: 'الثقة والتحقق',
+      description: 'نتحقق بدقة من مؤهلات كل طبيب ليحجز المرضى وهم مطمئنون.',
     },
     {
       icon: Users,
-      title: 'Patient-First Care',
-      description: 'Transparent fees, clear profiles, and instant slot visibility keep patients informed at every step.',
+      title: 'رعاية تتمحور حول المريض',
+      description: 'رسوم واضحة وملفات تعريف مفصلة ومواعيد متاحة لحظيًا، لتبقى على اطلاع في كل خطوة.',
     },
     {
       icon: Zap,
-      title: 'Seamless Booking',
-      description: 'Real-time schedule conflict prevention eliminates double-bookings and long waiting room phone calls.',
+      title: 'حجز سلس',
+      description: 'نمنع تعارض المواعيد لحظيًا، ونغنيك عن الحجوزات المكررة والانتظار الطويل على الهاتف.',
     },
     {
       icon: Award,
-      title: 'Clinical Excellence',
-      description: 'We partner with top-rated board-certified physicians across 12+ medical specialties.',
+      title: 'تميز طبي',
+      description: 'نتعاون مع أطباء معتمدين وذوي تقييمات عالية في أكثر من ١٢ تخصصًا طبيًا.',
     },
   ];
 
   const platformFeatures = [
     {
       icon: Stethoscope,
-      title: 'Comprehensive Doctor Directory',
-      description: 'Search and filter specialists by medical field, consultation fee, patient ratings, and availability.',
+      title: 'دليل شامل للأطباء',
+      description: 'ابحث عن الأطباء وصنّفهم حسب التخصص ورسوم الكشف وتقييمات المرضى والمواعيد المتاحة.',
     },
     {
       icon: CalendarCheck,
-      title: 'Instant Slot Reservation',
-      description: 'Pick an available date and time slot directly from a doctor’s schedule with automated conflict protection.',
+      title: 'حجز فوري للمواعيد',
+      description: 'اختر التاريخ والوقت المناسبين مباشرة من جدول الطبيب، مع حماية تلقائية من تعارض المواعيد.',
     },
     {
       icon: Clock,
-      title: 'Role-Based Dashboards',
-      description: 'Dedicated portals for patients, doctors, and clinic administrators to manage appointments smoothly.',
+      title: 'لوحات تحكم مخصصة',
+      description: 'مساحات مخصصة للمرضى والأطباء ومديري العيادات لإدارة المواعيد بسهولة.',
     },
     {
       icon: Shield,
-      title: 'Privacy & Reliability',
-      description: 'Built with clear patient-doctor communication channels and reliable appointment tracking.',
+      title: 'الخصوصية والموثوقية',
+      description: 'قنوات تواصل واضحة بين المريض والطبيب، ومتابعة موثوقة للمواعيد.',
     },
     {
       icon: Globe,
-      title: 'Multilingual Specialists',
-      description: 'Filter and review language preferences on doctor profiles for comfortable, barrier-free consultations.',
+      title: 'أطباء متعددو اللغات',
+      description: 'اطّلع على اللغات التي يتحدث بها كل طبيب واختر ما يناسبك لتواصل مريح.',
     },
     {
       icon: Sparkles,
-      title: 'Transparent Pricing',
-      description: 'Upfront consultation fees and clinic locations displayed clearly before you confirm any appointment.',
+      title: 'أسعار واضحة',
+      description: 'تعرّف على رسوم الكشف وموقع العيادة بوضوح قبل تأكيد موعدك.',
     },
   ];
 
   const highlights = [
-    'Board-certified physicians across 12 medical departments',
-    'Upfront consultation pricing with zero hidden booking fees',
-    'Flexible appointment management and free 24-hour cancellation',
-    'Dedicated portals for patients, doctors, and clinic admins',
+    'أطباء معتمدون في ١٢ تخصصًا طبيًا',
+    'رسوم كشف معلنة بلا أي تكاليف حجز خفية',
+    'إدارة مرنة للمواعيد وإمكانية الإلغاء مجانًا قبل ٢٤ ساعة',
+    'بوابات مخصصة للمرضى والأطباء ومديري العيادات',
   ];
 
   return (
     <div className="min-h-screen bg-white pt-16 lg:pt-18">
       {/* Hero Section */}
       <section className="relative py-16 lg:py-24 overflow-hidden bg-gradient-to-br from-primary-50 via-white to-accent-50">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary-100 rounded-full blur-3xl opacity-30 -translate-y-1/2 translate-x-1/3" />
+        <div className="absolute top-0 end-0 w-96 h-96 bg-primary-100 rounded-full blur-3xl opacity-30 -translate-y-1/2 -translate-x-1/3" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto text-center animate-fadeIn">
             <div className="inline-flex items-center gap-2 bg-white border border-primary-100 rounded-full px-4 py-1.5 mb-6 shadow-sm">
               <Heart className="w-4 h-4 text-primary-600" fill="currentColor" />
-              <span className="text-sm font-medium text-primary-700">About MediCare Platform</span>
+              <span className="text-sm font-medium text-primary-700">عن منصة MediCare</span>
             </div>
             <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 leading-tight mb-6">
-              Making Quality Healthcare{' '}
-              <span className="gradient-text">Simple & Accessible</span>
+              رعاية صحية عالية الجودة{' '}
+              <span className="gradient-text">بسهولة وفي متناول الجميع</span>
             </h1>
             <p className="text-lg text-gray-600 leading-relaxed mb-8">
-              MediCare connects patients with trusted specialists through an intuitive clinic appointment
-              booking experience. Explore verified physician profiles, compare consultation fees, and
-              reserve appointments online in seconds.
+              تربط MediCare المرضى بالأطباء الموثوقين عبر تجربة سهلة لحجز المواعيد. استكشف ملفات الأطباء المعتمدة، وقارن رسوم الكشف، واحجز موعدك عبر الإنترنت خلال ثوانٍ.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 to="/doctors"
                 className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl hover:from-primary-700 hover:to-accent-700 transition-all shadow-md hover:shadow-lg"
               >
-                Explore Doctors
+                تصفح الأطباء
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/contact"
                 className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-sm"
               >
-                Contact Our Team
+                تواصل مع فريقنا
               </Link>
             </div>
           </div>
@@ -131,11 +129,9 @@ export default function AboutPage() {
                 <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mb-6">
                   <Target className="w-6 h-6 text-white" />
                 </div>
-                <h2 className="text-2xl lg:text-3xl font-bold mb-4">Our Mission</h2>
+                <h2 className="text-2xl lg:text-3xl font-bold mb-4">رسالتنا</h2>
                 <p className="text-primary-50 leading-relaxed mb-6">
-                  To simplify how patients discover trusted medical specialists and manage their clinic
-                  visits. By uniting transparent doctor profiles, smart scheduling, and self-service
-                  dashboards, we help patients spend less time coordinating care and more time focusing on recovery.
+                  نسهّل على المرضى العثور على الأطباء الموثوقين وإدارة زياراتهم. ومن خلال ملفات الأطباء الواضحة، وجدولة المواعيد الذكية، ولوحات التحكم الذاتية، نمنح المرضى وقتًا أكبر للاهتمام بالتعافي.
                 </p>
               </div>
               <ul className="space-y-2.5 pt-4 border-t border-white/20">
@@ -153,11 +149,9 @@ export default function AboutPage() {
                 <div className="w-12 h-12 rounded-2xl bg-primary-500/20 flex items-center justify-center mb-6">
                   <Globe className="w-6 h-6 text-primary-400" />
                 </div>
-                <h2 className="text-2xl lg:text-3xl font-bold mb-4">Our Vision</h2>
+                <h2 className="text-2xl lg:text-3xl font-bold mb-4">رؤيتنا</h2>
                 <p className="text-gray-300 leading-relaxed mb-6">
-                  A connected healthcare ecosystem where clinics operate with zero scheduling friction and
-                  patients can confidently choose the right doctor based on verified qualifications, real
-                  reviews, and live slot availability from any device.
+                  منظومة صحية مترابطة تعمل فيها العيادات بسلاسة، ويختار فيها المرضى الطبيب المناسب بثقة، استنادًا إلى مؤهلات موثقة وآراء حقيقية ومواعيد متاحة لحظيًا من أي جهاز.
                 </p>
               </div>
               <ul className="space-y-2.5 pt-4 border-t border-gray-800">
@@ -178,10 +172,10 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
-              Our Core <span className="gradient-text">Values</span>
+              <span className="gradient-text">قيمنا</span>
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Every feature in MediCare is designed around clarity, clinical integrity, and patient comfort.
+              صُممت كل ميزة في MediCare لتعزز الوضوح والنزاهة الطبية وراحة المريض.
             </p>
           </div>
 
@@ -207,10 +201,10 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
-              Why Patients & Clinics Choose <span className="gradient-text">MediCare</span>
+              لماذا يختار المرضى والعيادات <span className="gradient-text">MediCare؟</span>
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Purpose-built tools for effortless discovery, booking, and clinic workflow coordination.
+              أدوات مصممة لتسهيل البحث والحجز وتنظيم سير العمل في العيادات.
             </p>
           </div>
 
@@ -234,23 +228,23 @@ export default function AboutPage() {
       {/* CTA */}
       <section className="py-16 lg:py-20 bg-gradient-to-br from-primary-50 via-white to-accent-50 border-t border-gray-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Ready to Book Your Next Visit?</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">هل أنت مستعد لحجز زيارتك القادمة؟</h2>
           <p className="text-gray-600 mb-8 max-w-2xl mx-auto">
-            Create a free patient account in seconds or browse our directory of top-rated specialists right now.
+            أنشئ حسابًا مجانيًا خلال ثوانٍ أو تصفح دليل الأطباء الأعلى تقييمًا الآن.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               to="/doctors"
               className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl hover:from-primary-700 hover:to-accent-700 transition-all shadow-lg"
             >
-              Browse Doctors
+              تصفح الأطباء
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/register"
               className="px-7 py-3.5 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-sm"
             >
-              Create Free Account
+              أنشئ حسابًا مجانيًا
             </Link>
           </div>
         </div>

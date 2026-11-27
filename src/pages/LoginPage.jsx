@@ -22,13 +22,13 @@ export default function LoginPage() {
   const validateField = (field, value) => {
     const val = (value ?? '').trim();
     if (field === 'email') {
-      if (!val) return 'Email address is required';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return 'Please enter a valid email address';
+      if (!val) return 'البريد الإلكتروني مطلوب';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return 'يرجى إدخال بريد إلكتروني صحيح';
       return '';
     }
     if (field === 'password') {
-      if (!value) return 'Password is required';
-      if (value.length < 6) return 'Password must be at least 6 characters';
+      if (!value) return 'كلمة المرور مطلوبة';
+      if (value.length < 6) return 'يجب ألا تقل كلمة المرور عن ٦ أحرف';
       return '';
     }
     return '';
@@ -74,7 +74,11 @@ export default function LoginPage() {
           navigate(path, { replace: true });
         }
       } else {
-        setServerError(result.error || 'Invalid email or password');
+        setServerError(
+          result.error === 'Invalid email or password'
+            ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
+            : result.error
+        );
       }
       setLoading(false);
     }, 350);
@@ -102,7 +106,7 @@ export default function LoginPage() {
             className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-primary-700 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Home
+            العودة إلى الصفحة الرئيسية
           </Link>
           <Link to="/" className="inline-flex items-center gap-2">
             <div className="w-9 h-9 bg-gradient-to-br from-primary-500 to-accent-500 rounded-xl flex items-center justify-center shadow-md">
@@ -115,20 +119,20 @@ export default function LoginPage() {
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-7 sm:p-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome Back</h1>
-          <p className="text-sm text-gray-500 mb-6">Sign in to manage your appointments and health profile</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">مرحبًا بعودتك</h1>
+          <p className="text-sm text-gray-500 mb-6">سجّل الدخول لإدارة مواعيدك وملفك الصحي</p>
 
           {/* Quick Demo Credentials */}
           <div className="mb-6 p-4 bg-primary-50/80 rounded-xl border border-primary-100">
             <div className="flex items-center gap-1.5 mb-2">
               <ShieldCheck className="w-4 h-4 text-primary-600" />
-              <p className="text-xs font-semibold text-primary-800">Quick Demo Account Fill (Demo Mode):</p>
+              <p className="text-xs font-semibold text-primary-800">تعبئة حساب تجريبي سريع (الوضع التجريبي):</p>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { key: 'patient', label: 'Patient' },
-                { key: 'doctor', label: 'Doctor' },
-                { key: 'admin', label: 'Admin' },
+                { key: 'patient', label: 'المريض' },
+                { key: 'doctor', label: 'الطبيب' },
+                { key: 'admin', label: 'المدير' },
               ].map((item) => (
                 <button
                   key={item.key}
@@ -141,7 +145,7 @@ export default function LoginPage() {
               ))}
             </div>
             <p className="text-[11px] text-primary-700/80 mt-2">
-              Password for all demo accounts: <code className="font-semibold">demo123</code>
+              كلمة المرور لجميع الحسابات التجريبية: <code className="font-semibold">demo123</code>
             </p>
           </div>
 
@@ -155,10 +159,10 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Email Address
+                البريد الإلكتروني
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <Mail className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 <input
                   ref={emailRef}
                   id="login-email"
@@ -180,7 +184,7 @@ export default function LoginPage() {
                   aria-invalid={Boolean(fieldErrors.email && touched.email)}
                   aria-describedby={fieldErrors.email && touched.email ? 'login-email-error' : undefined}
                   placeholder="patient@demo.com"
-                  className={`w-full pl-10 pr-4 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 transition-all ${
+                  className={`w-full ps-10 pe-4 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                     fieldErrors.email && touched.email
                       ? 'border-red-400 focus:ring-red-200'
                       : 'border-gray-200 focus:ring-primary-500 focus:border-transparent'
@@ -196,10 +200,10 @@ export default function LoginPage() {
 
             <div>
               <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Password
+                كلمة المرور
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 <input
                   ref={passwordRef}
                   id="login-password"
@@ -217,8 +221,8 @@ export default function LoginPage() {
                   onBlur={() => handleBlur('password', password)}
                   aria-invalid={Boolean(fieldErrors.password && touched.password)}
                   aria-describedby={fieldErrors.password && touched.password ? 'login-password-error' : undefined}
-                  placeholder="Enter your password"
-                  className={`w-full pl-10 pr-11 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 transition-all ${
+                  placeholder="أدخل كلمة المرور"
+                  className={`w-full ps-10 pe-11 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 transition-all ${
                     fieldErrors.password && touched.password
                       ? 'border-red-400 focus:ring-red-200'
                       : 'border-gray-200 focus:ring-primary-500 focus:border-transparent'
@@ -228,8 +232,8 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-pressed={showPassword}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-md cursor-pointer"
+                  aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-md cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -246,14 +250,14 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl hover:from-primary-700 hover:to-accent-700 transition-all shadow-md hover:shadow-lg disabled:opacity-60 cursor-pointer"
             >
-              {loading ? 'Signing In...' : 'Sign In'}
+              {loading ? 'جارٍ تسجيل الدخول...' : 'تسجيل الدخول'}
             </button>
           </form>
 
           <p className="text-sm text-gray-500 text-center mt-6">
-            Don't have an account?{' '}
+            ليس لديك حساب؟{' '}
             <Link to="/register" className="text-primary-600 font-semibold hover:text-primary-700">
-              Create Account
+              إنشاء حساب
             </Link>
           </p>
         </div>

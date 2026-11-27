@@ -19,9 +19,9 @@ import {
 } from '../utils/demoStorage';
 
 const sidebarItems = [
-  { path: '/doctor-dashboard', label: 'Overview', icon: LayoutDashboard },
-  { path: '/doctor-dashboard/appointments', label: 'Appointments', icon: Calendar },
-  { path: '/doctor-dashboard/schedule', label: 'My Schedule', icon: Clock },
+  { path: '/doctor-dashboard', label: 'نظرة عامة', icon: LayoutDashboard },
+  { path: '/doctor-dashboard/appointments', label: 'المواعيد', icon: Calendar },
+  { path: '/doctor-dashboard/schedule', label: 'جدولي', icon: Clock },
 ];
 
 function StatusBadge({ status }) {
@@ -31,9 +31,9 @@ function StatusBadge({ status }) {
     cancelled: 'bg-red-50 text-red-700 border-red-200',
   };
   const labels = {
-    confirmed: 'Pending Review',
-    accepted: 'Accepted',
-    cancelled: 'Cancelled',
+    confirmed: 'بانتظار المراجعة',
+    accepted: 'مقبول',
+    cancelled: 'ملغى',
   };
   return (
     <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${styles[status] || styles.confirmed}`}>
@@ -98,10 +98,10 @@ export default function DoctorDashboard() {
 
   const pageTitle =
     activeSection === 'appointments'
-      ? 'Appointment Management'
+      ? 'إدارة المواعيد'
       : activeSection === 'schedule'
-      ? 'My Availability Schedule'
-      : 'Doctor Dashboard';
+      ? 'جدول أوقات التوفر'
+      : 'لوحة الطبيب';
 
   const handleConfirmCancel = () => {
     if (!bookingToCancel) return;
@@ -122,7 +122,7 @@ export default function DoctorDashboard() {
             </span>
             <StatusBadge status={booking.status} />
             <span className="text-xs font-semibold text-gray-700 bg-gray-100 px-2.5 py-0.5 rounded-full">
-              ${booking.price}
+              {booking.price} دولار
             </span>
           </div>
 
@@ -170,7 +170,7 @@ export default function DoctorDashboard() {
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-sm cursor-pointer"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Accept
+              قبول
             </button>
           )}
           {booking.status !== 'cancelled' && (
@@ -180,7 +180,7 @@ export default function DoctorDashboard() {
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors cursor-pointer"
             >
               <XCircle className="w-3.5 h-3.5" />
-              Cancel
+              إلغاء
             </button>
           )}
         </div>
@@ -204,7 +204,7 @@ export default function DoctorDashboard() {
                   <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-gray-500">
                     <span className="inline-flex items-center gap-1 text-amber-600 font-semibold">
                       <Star className="w-3.5 h-3.5 text-amber-500" fill="currentColor" />
-                      {doctorProfile.rating} ({doctorProfile.reviewCount} reviews)
+                      {doctorProfile.rating} ({doctorProfile.reviewCount} تقييمًا)
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Building2 className="w-3.5 h-3.5" />
@@ -213,9 +213,9 @@ export default function DoctorDashboard() {
                   </div>
                 </div>
               </div>
-              <div className="bg-primary-50 px-4 py-3 rounded-xl text-left sm:text-right">
-                <p className="text-xs text-primary-700 font-medium">Consultation Fee</p>
-                <p className="text-2xl font-bold text-primary-800">${doctorProfile.price}</p>
+              <div className="bg-primary-50 px-4 py-3 rounded-xl text-start sm:text-end">
+                <p className="text-xs text-primary-700 font-medium">رسوم الاستشارة</p>
+                <p className="text-2xl font-bold text-primary-800">{doctorProfile.price} دولار</p>
               </div>
             </div>
           )}
@@ -223,10 +223,10 @@ export default function DoctorDashboard() {
           {/* Statistics Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { label: 'Total Appointments', value: stats.total, icon: Calendar, color: 'text-blue-600 bg-blue-50' },
-              { label: 'Pending Review', value: stats.pending, icon: Clock, color: 'text-amber-600 bg-amber-50' },
-              { label: 'Accepted Visits', value: stats.accepted, icon: CheckCircle2, color: 'text-emerald-600 bg-emerald-50' },
-              { label: 'Est. Revenue', value: `$${stats.revenue}`, icon: DollarSign, color: 'text-primary-600 bg-primary-50' },
+              { label: 'إجمالي المواعيد', value: stats.total, icon: Calendar, color: 'text-blue-600 bg-blue-50' },
+              { label: 'بانتظار المراجعة', value: stats.pending, icon: Clock, color: 'text-amber-600 bg-amber-50' },
+              { label: 'الزيارات المقبولة', value: stats.accepted, icon: CheckCircle2, color: 'text-emerald-600 bg-emerald-50' },
+              { label: 'الإيرادات التقديرية', value: `${stats.revenue} دولار`, icon: DollarSign, color: 'text-primary-600 bg-primary-50' },
             ].map((stat) => (
               <div key={stat.label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                 <div className={`w-10 h-10 rounded-xl ${stat.color} flex items-center justify-center mb-3`}>
@@ -240,7 +240,7 @@ export default function DoctorDashboard() {
 
           {/* Pending / Recent Appointments */}
           <div className="space-y-3">
-            <h2 className="text-lg font-bold text-gray-900">Patient Appointment Requests</h2>
+            <h2 className="text-lg font-bold text-gray-900">طلبات مواعيد المرضى</h2>
             {doctorBookings.length > 0 ? (
               <div className="space-y-3">
                 {doctorBookings.map((b) => renderAppointmentRow(b))}
@@ -249,8 +249,8 @@ export default function DoctorDashboard() {
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
                 <EmptyState
                   icon={Calendar}
-                  title="No appointments yet"
-                  description="Patient bookings assigned to your profile will appear here."
+                  title="لا توجد مواعيد حتى الآن"
+                  description="ستظهر هنا حجوزات المرضى المرتبطة بملفك الشخصي."
                 />
               </div>
             )}
@@ -264,10 +264,10 @@ export default function DoctorDashboard() {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex flex-wrap gap-2">
               {[
-                { key: 'all', label: 'All', count: stats.total },
-                { key: 'confirmed', label: 'Pending Review', count: stats.pending },
-                { key: 'accepted', label: 'Accepted', count: stats.accepted },
-                { key: 'cancelled', label: 'Cancelled', count: stats.cancelled },
+                { key: 'all', label: 'الكل', count: stats.total },
+                { key: 'confirmed', label: 'بانتظار المراجعة', count: stats.pending },
+                { key: 'accepted', label: 'مقبول', count: stats.accepted },
+                { key: 'cancelled', label: 'ملغى', count: stats.cancelled },
               ].map((item) => (
                 <button
                   key={item.key}
@@ -285,13 +285,13 @@ export default function DoctorDashboard() {
             </div>
 
             <div className="relative w-full md:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
-                placeholder="Search patient or ref..."
+                placeholder="ابحث عن مريض أو رقم مرجعي..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full ps-9 pe-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
           </div>
@@ -304,8 +304,8 @@ export default function DoctorDashboard() {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
               <EmptyState
                 icon={Calendar}
-                title="No matching appointments"
-                description="Try changing your status filter or search query."
+                title="لا توجد مواعيد مطابقة"
+                description="جرّب تغيير مرشح الحالة أو عبارة البحث."
               />
             </div>
           )}
@@ -316,9 +316,9 @@ export default function DoctorDashboard() {
       {activeSection === 'schedule' && doctorProfile && (
         <div className="space-y-4 animate-fadeIn">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-1">14-Day Slot Availability</h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-1">توفر المواعيد خلال ١٤ يومًا</h2>
             <p className="text-sm text-gray-500 mb-6">
-              Slots currently booked by patients are highlighted in teal.
+              المواعيد التي حجزها المرضى مميزة باللون الفيروزي.
             </p>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -328,7 +328,7 @@ export default function DoctorDashboard() {
                   <div key={date} className="p-4 rounded-xl border border-gray-100 bg-gray-50/70">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-sm font-semibold text-gray-900">{formatShortDate(date)}</span>
-                      <span className="text-xs text-gray-500">{slots.length} slots</span>
+                      <span className="text-xs text-gray-500">{slots.length} موعدًا</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {slots.map((time) => {
@@ -338,7 +338,7 @@ export default function DoctorDashboard() {
                         return (
                           <span
                             key={time}
-                            title={booked ? `Booked by ${booked.patientName}` : 'Available'}
+                            title={booked ? `حجزه ${booked.patientName}` : 'متاح'}
                             className={`px-2 py-1 rounded-lg text-[11px] font-medium ${
                               booked
                                 ? 'bg-primary-600 text-white'
@@ -361,13 +361,13 @@ export default function DoctorDashboard() {
       <Modal
         isOpen={Boolean(bookingToCancel)}
         onClose={() => setBookingToCancel(null)}
-        title="Cancel Patient Appointment"
+        title="إلغاء موعد المريض"
       >
         {bookingToCancel && (
           <div className="space-y-4">
             <p className="text-sm text-gray-600">
-              Cancel appointment for <strong>{bookingToCancel.patientName}</strong> on{' '}
-              <strong>{formatDisplayDate(bookingToCancel.date)}</strong> at{' '}
+              إلغاء موعد <strong>{bookingToCancel.patientName}</strong> بتاريخ{' '}
+              <strong>{formatDisplayDate(bookingToCancel.date)}</strong> الساعة{' '}
               <strong>{timeSlotLabels[bookingToCancel.time] || bookingToCancel.time}</strong>?
             </p>
             <div className="flex gap-3">
@@ -376,14 +376,14 @@ export default function DoctorDashboard() {
                 onClick={() => setBookingToCancel(null)}
                 className="flex-1 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors cursor-pointer"
               >
-                Keep
+                إبقاء
               </button>
               <button
                 type="button"
                 onClick={handleConfirmCancel}
                 className="flex-1 py-2.5 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700 transition-colors cursor-pointer"
               >
-                Cancel Appointment
+                إلغاء الموعد
               </button>
             </div>
           </div>

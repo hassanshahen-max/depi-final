@@ -27,23 +27,23 @@ export default function DoctorCard({ doctor }) {
         <div className="mt-4 grid grid-cols-2 gap-2">
           <div className="flex items-center gap-1.5 text-gray-500">
             <Clock className="w-3.5 h-3.5" />
-            <span className="text-xs">{doctor.experience} years exp.</span>
+            <span className="text-xs">{doctor.experience} سنة خبرة</span>
           </div>
           <div className="flex items-center gap-1.5 text-gray-500">
             <DollarSign className="w-3.5 h-3.5" />
-            <span className="text-xs">${doctor.price} / visit</span>
+            <span className="text-xs">{doctor.price} دولار / زيارة</span>
           </div>
           <div className="flex items-center gap-1.5 text-gray-500 col-span-2">
             <MapPin className="w-3.5 h-3.5 shrink-0" />
-            <span className="text-xs truncate">{doctor.clinic?.name || 'MediCare Clinic'}</span>
+            <span className="text-xs truncate">{doctor.clinic?.name || 'عيادة MediCare'}</span>
           </div>
         </div>
 
         <div className="mt-4 flex items-center gap-2">
-          <span className="text-xs text-gray-400">{doctor.reviewCount} reviews</span>
+          <span className="text-xs text-gray-400">{doctor.reviewCount} تقييم</span>
           <span className="text-gray-200">•</span>
           <span className="text-xs text-green-600 font-medium">
-            {Object.keys(doctor.availability || {}).length} days available
+            {Object.keys(doctor.availability || {}).length} يوم متاح
           </span>
         </div>
       </div>
@@ -53,13 +53,13 @@ export default function DoctorCard({ doctor }) {
           to={`/doctors/${doctor.id}`}
           className="flex-1 text-center py-2.5 px-4 text-sm font-medium text-primary-700 bg-primary-50 hover:bg-primary-100 rounded-xl transition-colors"
         >
-          View Profile
+          عرض الملف
         </Link>
         <Link
           to={`/doctors/${doctor.id}#booking`}
           className="flex-1 text-center py-2.5 px-4 text-sm font-medium text-white bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 rounded-xl transition-all shadow-sm hover:shadow-md"
         >
-          Book Now
+          احجز الآن
         </Link>
       </div>
     </div>

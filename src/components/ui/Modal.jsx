@@ -22,6 +22,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
             <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
             <button
               onClick={onClose}
+              aria-label="إغلاق النافذة"
               className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
             >
               <X className="w-5 h-5" />

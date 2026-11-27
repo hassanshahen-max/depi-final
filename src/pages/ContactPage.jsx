@@ -6,16 +6,16 @@ import {
 
 const faqs = [
   {
-    q: 'How do I book an appointment on MediCare?',
-    a: 'Browse our Doctors page, open any doctor profile, choose an available date and time slot, and click Book Appointment. You can confirm immediately once signed in.',
+    q: 'كيف أحجز موعدًا عبر ميدي كير؟',
+    a: 'تصفّح صفحة الأطباء، وافتح ملف أي طبيب، ثم اختر تاريخًا ووقتًا متاحين واضغط على «احجز موعدًا». يمكنك تأكيد الحجز فور تسجيل الدخول.',
   },
   {
-    q: 'Can I cancel or reschedule a booked appointment?',
-    a: 'Yes! Open your Patient Dashboard, locate your upcoming appointment, and click Cancel Appointment. Cancelled time slots immediately become available again.',
+    q: 'هل يمكنني إلغاء موعد محجوز أو تغيير موعده؟',
+    a: 'نعم! افتح لوحة المريض، واعثر على موعدك القادم، ثم اضغط على «إلغاء الموعد». وتصبح الأوقات الملغاة متاحة مجددًا فورًا.',
   },
   {
-    q: 'How can I test the Doctor and Admin dashboards?',
-    a: 'Visit the Sign In page and use the one-click Quick Demo Login buttons for Patient, Doctor, or Admin roles.',
+    q: 'كيف يمكنني تجربة لوحتي الطبيب والإدارة؟',
+    a: 'انتقل إلى صفحة تسجيل الدخول واستخدم أزرار الدخول التجريبي السريع بنقرة واحدة لأدوار المريض أو الطبيب أو المدير.',
   },
 ];
 
@@ -38,20 +38,20 @@ export default function ContactPage() {
     const val = (value ?? '').trim();
     switch (field) {
       case 'name':
-        if (!val) return 'Full name is required';
-        if (val.length < 2) return 'Please enter at least 2 characters';
+        if (!val) return 'الاسم الكامل مطلوب';
+        if (val.length < 2) return 'يرجى إدخال حرفين على الأقل';
         return '';
       case 'email':
-        if (!val) return 'Email address is required';
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return 'Please enter a valid email address';
+        if (!val) return 'البريد الإلكتروني مطلوب';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return 'يرجى إدخال بريد إلكتروني صحيح';
         return '';
       case 'subject':
-        if (!val) return 'Subject is required';
-        if (val.length < 3) return 'Subject must be at least 3 characters';
+        if (!val) return 'الموضوع مطلوب';
+        if (val.length < 3) return 'يجب ألا يقل الموضوع عن ٣ أحرف';
         return '';
       case 'message':
-        if (!val) return 'Message is required';
-        if (val.length < 10) return 'Please enter at least 10 characters so we can assist you';
+        if (!val) return 'الرسالة مطلوبة';
+        if (val.length < 10) return 'يرجى إدخال ١٠ أحرف على الأقل لنتمكن من مساعدتك';
         return '';
       default:
         return '';
@@ -127,14 +127,14 @@ export default function ContactPage() {
         <div className="text-center mb-12 animate-fadeIn">
           <div className="inline-flex items-center gap-2 bg-primary-50 border border-primary-100 rounded-full px-4 py-1.5 mb-4">
             <MessageSquare className="w-4 h-4 text-primary-600" />
-            <span className="text-sm font-medium text-primary-700">24/7 Patient Support</span>
+            <span className="text-sm font-medium text-primary-700">دعم المرضى على مدار الساعة</span>
           </div>
           <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
-            Get In <span className="gradient-text">Touch</span>
+            تواصل <span className="gradient-text">معنا</span>
           </h1>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            Have questions about booking an appointment, clinic locations, or specialist availability?
-            Send our care coordination team a message and we will respond promptly.
+            هل لديك أسئلة حول حجز المواعيد أو مواقع العيادات أو توفر الاختصاصيين؟
+            أرسل رسالة إلى فريق تنسيق الرعاية وسنرد عليك في أقرب وقت.
           </p>
         </div>
 
@@ -144,23 +144,23 @@ export default function ContactPage() {
             {[
               {
                 icon: MapPin,
-                title: 'Main Medical Hub',
-                lines: ['456 Health Avenue, Medical District', 'New York, NY 10001'],
+                title: 'المركز الطبي الرئيسي',
+                lines: ['٤٥٦ جادة الصحة، الحي الطبي', 'نيويورك، نيويورك ١٠٠٠١'],
               },
               {
                 icon: Phone,
-                title: 'Phone Support',
-                lines: ['+1 (555) 123-4567 (Appointments)', '+1 (555) 123-4568 (Patient Desk)'],
+                title: 'الدعم الهاتفي',
+                lines: ['+1 (555) 123-4567 (للمواعيد)', '+1 (555) 123-4568 (مكتب المرضى)'],
               },
               {
                 icon: Mail,
-                title: 'Email Us',
+                title: 'راسلنا عبر البريد الإلكتروني',
                 lines: ['contact@medicare.com', 'support@medicare.com'],
               },
               {
                 icon: Clock,
-                title: 'Operating Hours',
-                lines: ['Mon – Fri: 8:00 AM – 8:00 PM', 'Sat – Sun: 9:00 AM – 5:00 PM'],
+                title: 'ساعات العمل',
+                lines: ['الاثنين – الجمعة: ٨:٠٠ صباحًا – ٨:٠٠ مساءً', 'السبت – الأحد: ٩:٠٠ صباحًا – ٥:٠٠ مساءً'],
               },
             ].map((item) => (
               <div
@@ -187,7 +187,7 @@ export default function ContactPage() {
             <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 <HelpCircle className="w-5 h-5 text-primary-600" />
-                <h2 className="font-semibold text-gray-900">Quick Answers</h2>
+                <h2 className="font-semibold text-gray-900">إجابات سريعة</h2>
               </div>
               <div className="space-y-2">
                 {faqs.map((item, idx) => (
@@ -196,7 +196,7 @@ export default function ContactPage() {
                       type="button"
                       onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
                       aria-expanded={openFaq === idx}
-                      className="w-full flex items-center justify-between gap-2 p-3 text-left text-xs font-semibold text-gray-800 hover:bg-gray-50 transition-colors"
+                      className="w-full flex items-center justify-between gap-2 p-3 text-start text-xs font-semibold text-gray-800 hover:bg-gray-50 transition-colors"
                     >
                       <span>{item.q}</span>
                       <ChevronDown
@@ -224,25 +224,25 @@ export default function ContactPage() {
                   <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                     <CheckCircle2 className="w-8 h-8 text-green-600" />
                   </div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">Message Received!</h2>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">تم استلام الرسالة!</h2>
                   <p className="text-sm text-gray-600 leading-relaxed mb-6">
-                    Thank you for contacting MediCare. Our patient support coordinator will reply to your email within 24 hours.
+                    شكرًا لتواصلك مع ميدي كير. سيرد منسق دعم المرضى على بريدك الإلكتروني خلال ٢٤ ساعة.
                   </p>
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
                     className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-primary-500 rounded-xl hover:from-primary-700 hover:to-primary-600 transition-all shadow-md"
                   >
-                    Send Another Message
+                    إرسال رسالة أخرى
                   </button>
                 </div>
               ) : (
                 <>
                   <h2 id="contact-form-heading" className="text-xl font-semibold text-gray-900 mb-1">
-                    Send Us a Message
+                    أرسل لنا رسالة
                   </h2>
                   <p className="text-sm text-gray-500 mb-6">
-                    Fields marked with <span className="text-red-500">*</span> are required.
+                    الحقول المميزة بـ <span className="text-red-500">*</span> مطلوبة.
                   </p>
 
                   <form
@@ -254,7 +254,7 @@ export default function ContactPage() {
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="contact-name" className="block text-sm font-medium text-gray-700 mb-1.5">
-                          Full Name <span className="text-red-500" aria-hidden="true">*</span>
+                          الاسم الكامل <span className="text-red-500" aria-hidden="true">*</span>
                         </label>
                         <input
                           ref={fieldRefs.name}
@@ -268,7 +268,7 @@ export default function ContactPage() {
                           onBlur={() => handleBlur('name')}
                           aria-invalid={Boolean(errors.name && touched.name)}
                           aria-describedby={errors.name && touched.name ? 'contact-name-error' : undefined}
-                          placeholder="Jane Doe"
+                          placeholder="منى أحمد"
                           className={inputClass('name')}
                         />
                         {errors.name && touched.name && (
@@ -281,7 +281,7 @@ export default function ContactPage() {
 
                       <div>
                         <label htmlFor="contact-email" className="block text-sm font-medium text-gray-700 mb-1.5">
-                          Email Address <span className="text-red-500" aria-hidden="true">*</span>
+                          البريد الإلكتروني <span className="text-red-500" aria-hidden="true">*</span>
                         </label>
                         <input
                           ref={fieldRefs.email}
@@ -313,7 +313,7 @@ export default function ContactPage() {
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="contact-phone" className="block text-sm font-medium text-gray-700 mb-1.5">
-                          Phone Number <span className="text-xs font-normal text-gray-400">(Optional)</span>
+                          رقم الهاتف <span className="text-xs font-normal text-gray-400">(اختياري)</span>
                         </label>
                         <input
                           id="contact-phone"
@@ -329,7 +329,7 @@ export default function ContactPage() {
 
                       <div>
                         <label htmlFor="contact-subject" className="block text-sm font-medium text-gray-700 mb-1.5">
-                          Subject <span className="text-red-500" aria-hidden="true">*</span>
+                          الموضوع <span className="text-red-500" aria-hidden="true">*</span>
                         </label>
                         <input
                           ref={fieldRefs.subject}
@@ -342,7 +342,7 @@ export default function ContactPage() {
                           onBlur={() => handleBlur('subject')}
                           aria-invalid={Boolean(errors.subject && touched.subject)}
                           aria-describedby={errors.subject && touched.subject ? 'contact-subject-error' : undefined}
-                          placeholder="Appointment inquiry, feedback..."
+                          placeholder="استفسار عن موعد، أو ملاحظات..."
                           className={inputClass('subject')}
                         />
                         {errors.subject && touched.subject && (
@@ -356,7 +356,7 @@ export default function ContactPage() {
 
                     <div>
                       <label htmlFor="contact-message" className="block text-sm font-medium text-gray-700 mb-1.5">
-                        Message <span className="text-red-500" aria-hidden="true">*</span>
+                        الرسالة <span className="text-red-500" aria-hidden="true">*</span>
                       </label>
                       <textarea
                         ref={fieldRefs.message}
@@ -369,11 +369,11 @@ export default function ContactPage() {
                         onBlur={() => handleBlur('message')}
                         aria-invalid={Boolean(errors.message && touched.message)}
                         aria-describedby={errors.message && touched.message ? 'contact-message-error' : 'contact-message-hint'}
-                        placeholder="Write your question or request in detail..."
+                        placeholder="اكتب سؤالك أو طلبك بالتفصيل..."
                         className={inputClass('message')}
                       />
                       <p id="contact-message-hint" className="text-xs text-gray-400 mt-1">
-                        Minimum 10 characters. Do not share sensitive medical records.
+                        ١٠ أحرف على الأقل. لا تشارك سجلات طبية حساسة.
                       </p>
                       {errors.message && touched.message && (
                         <p id="contact-message-error" role="alert" className="flex items-center gap-1 text-xs text-red-600 mt-1">
@@ -389,11 +389,11 @@ export default function ContactPage() {
                       className="inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl hover:from-primary-700 hover:to-accent-700 transition-all shadow-md hover:shadow-lg disabled:opacity-60 cursor-pointer"
                     >
                       {loading ? (
-                        'Sending Message...'
+                        'جارٍ إرسال الرسالة...'
                       ) : (
                         <>
                           <Send className="w-4 h-4" />
-                          Send Message
+                          إرسال الرسالة
                         </>
                       )}
                     </button>

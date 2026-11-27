@@ -24,7 +24,7 @@
   --color-accent-800: #065f46;
   --color-accent-900: #064e3b;
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Cairo', system-ui, -apple-system, sans-serif;
 }
 
 html {
@@ -37,6 +37,20 @@ body {
   background-color: #ffffff;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="password"] {
+  text-align: left;
+}
+
+[dir="rtl"] .lucide-arrow-right,
+[dir="rtl"] .lucide-arrow-left,
+[dir="rtl"] .lucide-chevron-right,
+[dir="rtl"] .lucide-chevron-left {
+  transform: scaleX(-1);
 }
 
 /* Custom scrollbar */

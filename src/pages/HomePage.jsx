@@ -25,33 +25,33 @@ export default function HomePage() {
       <section className="relative pt-24 pb-16 lg:pt-32 lg:pb-24 overflow-hidden">
         {/* Background */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary-50 via-white to-accent-50" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary-100 rounded-full blur-3xl opacity-30 -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-accent-100 rounded-full blur-3xl opacity-30 translate-y-1/2 -translate-x-1/2" />
+        <div className="absolute top-0 end-0 w-96 h-96 bg-primary-100 rounded-full blur-3xl opacity-30 -translate-y-1/2 -translate-x-1/2" />
+        <div className="absolute bottom-0 start-0 w-72 h-72 bg-accent-100 rounded-full blur-3xl opacity-30 translate-y-1/2 translate-x-1/2" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="animate-fadeIn">
               <div className="inline-flex items-center gap-2 bg-primary-50 border border-primary-100 rounded-full px-4 py-1.5 mb-6">
                 <span className="w-2 h-2 bg-primary-500 rounded-full animate-pulse" />
-                <span className="text-sm font-medium text-primary-700">Trusted by 15,000+ patients</span>
+                <span className="text-sm font-medium text-primary-700">موضع ثقة أكثر من ١٥٬٠٠٠ مريض</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight mb-6">
-                Your Health,{' '}
-                <span className="gradient-text">Our Priority</span>
+                صحتك{' '}
+                <span className="gradient-text">أولويتنا</span>
               </h1>
 
               <p className="text-lg text-gray-600 leading-relaxed mb-8 max-w-lg">
-                Find top-rated doctors, book appointments instantly, and manage your healthcare journey with ease. Quality medical care is just a click away.
+                اعثر على نخبة الأطباء، واحجز موعدك بسهولة، وتابع رحلتك الصحية بكل يسر. رعايتك الطبية الموثوقة تبدأ بخطوة.
               </p>
 
               {/* Search Bar */}
               <div className="relative max-w-xl mb-8">
                 <div className="flex items-center bg-white rounded-2xl shadow-lg border border-gray-100 p-2">
-                  <Search className="w-5 h-5 text-gray-400 ml-3" />
+                  <Search className="w-5 h-5 text-gray-400 ms-3" />
                   <input
                     type="text"
-                    placeholder="Search doctors, specialties..."
+                    placeholder="ابحث عن طبيب أو تخصص..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="flex-1 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 bg-transparent border-none outline-none"
@@ -60,7 +60,7 @@ export default function HomePage() {
                     to={searchQuery ? `/doctors?search=${encodeURIComponent(searchQuery)}` : '/doctors'}
                     className="px-6 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-primary-600 to-primary-500 rounded-xl hover:from-primary-700 hover:to-primary-600 transition-all shadow-md"
                   >
-                    Search
+                    بحث
                   </Link>
                 </div>
               </div>
@@ -70,14 +70,14 @@ export default function HomePage() {
                   to="/doctors"
                   className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl hover:from-primary-700 hover:to-accent-700 transition-all shadow-lg hover:shadow-xl"
                 >
-                  Find a Doctor
+                  ابحث عن طبيب
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   to="/about"
                   className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-sm"
                 >
-                  Learn More
+                  اكتشف المزيد
                 </Link>
               </div>
             </div>
@@ -90,27 +90,27 @@ export default function HomePage() {
                     <div className="w-48 h-48 bg-gradient-to-br from-primary-400 to-accent-400 rounded-full flex items-center justify-center shadow-2xl">
                       <Stethoscope className="w-24 h-24 text-white" strokeWidth={1.5} />
                     </div>
-                    <div className="absolute -top-4 -right-8 bg-white rounded-2xl shadow-lg p-3 animate-bounce" style={{ animationDuration: '3s' }}>
+                    <div className="absolute -top-4 -end-8 bg-white rounded-2xl shadow-lg p-3 animate-bounce" style={{ animationDuration: '3s' }}>
                       <div className="flex items-center gap-2">
                         <Calendar className="w-5 h-5 text-primary-500" />
-                        <span className="text-xs font-medium text-gray-700">Book Instantly</span>
+                        <span className="text-xs font-medium text-gray-700">احجز فورًا</span>
                       </div>
                     </div>
-                    <div className="absolute -bottom-6 -left-10 bg-white rounded-2xl shadow-lg p-3 animate-bounce" style={{ animationDuration: '3.5s' }}>
+                    <div className="absolute -bottom-6 -start-10 bg-white rounded-2xl shadow-lg p-3 animate-bounce" style={{ animationDuration: '3.5s' }}>
                       <div className="flex items-center gap-2">
                         <Shield className="w-5 h-5 text-green-500" />
-                        <span className="text-xs font-medium text-gray-700">Verified Doctors</span>
+                        <span className="text-xs font-medium text-gray-700">أطباء معتمدون</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Floating stats card */}
-                <div className="absolute -bottom-6 left-6 right-6 bg-white rounded-2xl shadow-xl p-4 flex items-center justify-around">
+                <div className="absolute -bottom-6 inset-x-6 bg-white rounded-2xl shadow-xl p-4 flex items-center justify-around">
                   {[
-                    { icon: Users, value: '200+', label: 'Doctors' },
-                    { icon: Star, value: '4.8', label: 'Rating' },
-                    { icon: Award, value: '15k+', label: 'Patients' },
+                    { icon: Users, value: '٢٠٠+', label: 'طبيب' },
+                    { icon: Star, value: '٤٫٨', label: 'التقييم' },
+                    { icon: Award, value: '١٥ ألفًا+', label: 'مريض' },
                   ].map(({ icon: Icon, value, label }) => (
                     <div key={label} className="text-center">
                       <Icon className="w-5 h-5 text-primary-500 mx-auto mb-1" />
@@ -130,10 +130,10 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
-              Explore Our <span className="gradient-text">Specialties</span>
+              اكتشف <span className="gradient-text">تخصصاتنا</span>
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Browse through our wide range of medical specialties and find the right doctor for your needs.
+              تصفح مجموعة واسعة من التخصصات الطبية واختر الطبيب الأنسب لاحتياجاتك.
             </p>
           </div>
 
@@ -164,7 +164,7 @@ export default function HomePage() {
               to="/doctors"
               className="inline-flex items-center gap-2 text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
             >
-              View All Specialties
+              عرض جميع التخصصات
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -176,10 +176,10 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
-              Meet Our <span className="gradient-text">Top Doctors</span>
+              تعرّف على <span className="gradient-text">أفضل أطبائنا</span>
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Highly qualified and experienced doctors ready to provide you with the best medical care.
+              أطباء مؤهلون وذوو خبرة يقدّمون لك أفضل مستويات الرعاية الطبية.
             </p>
           </div>
 
@@ -196,7 +196,7 @@ export default function HomePage() {
               to="/doctors"
               className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-primary-500 rounded-xl hover:from-primary-700 hover:to-primary-600 transition-all shadow-md hover:shadow-lg"
             >
-              View All Doctors
+              عرض جميع الأطباء
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -208,41 +208,41 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
-              How It <span className="gradient-text">Works</span>
+              كيف <span className="gradient-text">تعمل الخدمة</span>
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Book your appointment in three simple steps. Quick, easy, and hassle-free.
+              احجز موعدك في ثلاث خطوات بسيطة وسريعة.
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                step: '01',
+                step: '٠١',
                 icon: Search,
-                title: 'Find a Doctor',
-                description: 'Search by specialty, name, or location. Use filters to find the perfect doctor for your needs.',
+                title: 'ابحث عن طبيب',
+                description: 'ابحث حسب التخصص أو الاسم أو الموقع، واستخدم عوامل التصفية لاختيار الطبيب الأنسب لك.',
               },
               {
-                step: '02',
+                step: '٠٢',
                 icon: Calendar,
-                title: 'Book Appointment',
-                description: 'Choose your preferred date and time. View available slots and book instantly online.',
+                title: 'احجز موعدًا',
+                description: 'اختر التاريخ والوقت المناسبين، واطّلع على المواعيد المتاحة واحجز عبر الإنترنت.',
               },
               {
-                step: '03',
+                step: '٠٣',
                 icon: CheckCircle,
-                title: 'Get Consultation',
-                description: 'Visit the doctor at the scheduled time. Get quality healthcare from verified professionals.',
+                title: 'احصل على الرعاية',
+                description: 'زُر الطبيب في الموعد المحدد وتلقَّ رعاية طبية متميزة من مختصين معتمدين.',
               },
             ].map((item, index) => (
               <div key={index} className="relative text-center group">
                 {index < 2 && (
-                  <div className="hidden md:block absolute top-12 left-[60%] w-[80%] border-t-2 border-dashed border-primary-200" />
+                  <div className="hidden md:block absolute top-12 start-[60%] w-[80%] border-t-2 border-dashed border-primary-200" />
                 )}
                 <div className="relative inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-primary-50 to-accent-50 mb-5 group-hover:scale-110 transition-transform">
                   <item.icon className="w-10 h-10 text-primary-600" strokeWidth={1.5} />
-                  <span className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-lg">
+                  <span className="absolute -top-2 -end-2 w-8 h-8 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-lg">
                     {item.step}
                   </span>
                 </div>
@@ -273,10 +273,10 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
-              What Our <span className="gradient-text">Patients Say</span>
+              <span className="gradient-text">آراء مرضانا</span>
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Real experiences from our valued patients who trust MediCare for their healthcare needs.
+              تجارب حقيقية لمرضانا الذين يثقون بـ MediCare لتلبية احتياجاتهم الصحية.
             </p>
           </div>
 
@@ -291,7 +291,7 @@ export default function HomePage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-semibold text-gray-900">{item.name}</p>
-                    <p className="text-xs text-gray-500">{item.specialty} Patient</p>
+                    <p className="text-xs text-gray-500">مراجع في {item.specialty}</p>
                   </div>
                   <div className="flex gap-0.5">
                     {Array.from({ length: item.rating }, (_, i) => (
@@ -309,24 +309,24 @@ export default function HomePage() {
       <section className="py-16 lg:py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-            Ready to Take Control of Your Health?
+            هل أنت مستعد للاهتمام بصحتك؟
           </h2>
           <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
-            Join thousands of patients who trust MediCare. Book your first appointment today.
+            انضم إلى آلاف المرضى الذين يثقون بـ MediCare واحجز موعدك الأول اليوم.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               to="/register"
               className="inline-flex items-center gap-2 px-8 py-3.5 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl hover:from-primary-700 hover:to-accent-700 transition-all shadow-lg hover:shadow-xl"
             >
-              Get Started Free
+              ابدأ مجانًا
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/doctors"
               className="inline-flex items-center gap-2 px-8 py-3.5 text-sm font-semibold text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors"
             >
-              Browse Doctors
+              تصفح الأطباء
             </Link>
           </div>
         </div>
