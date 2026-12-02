@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { saveContactMessage } from '../utils/demoStorage';
 import {
   Mail, Phone, MapPin, Clock, Send, CheckCircle2,
   AlertCircle, MessageSquare, HelpCircle, ChevronDown,
@@ -11,11 +12,11 @@ const faqs = [
   },
   {
     q: 'هل يمكنني إلغاء موعد محجوز أو تغيير موعده؟',
-    a: 'نعم! افتح لوحة المريض، واعثر على موعدك القادم، ثم اضغط على «إلغاء الموعد». وتصبح الأوقات الملغاة متاحة مجددًا فورًا.',
+    a: 'لا توجد إعادة جدولة مباشرة. يمكنك إلغاء الموعد من لوحة المريض إذا كان قبل أكثر من ٢٤ ساعة من موعده، ثم حجز موعد جديد. وتصبح الأوقات الملغاة متاحة مجددًا فورًا.',
   },
   {
     q: 'كيف يمكنني تجربة لوحتي الطبيب والإدارة؟',
-    a: 'انتقل إلى صفحة تسجيل الدخول واستخدم أزرار الدخول التجريبي السريع بنقرة واحدة لأدوار المريض أو الطبيب أو المدير.',
+    a: 'انتقل إلى صفحة تسجيل الدخول، واضغط أحد أزرار تعبئة الحساب التجريبي (المريض أو الطبيب أو المدير)، ثم اضغط «تسجيل الدخول».',
   },
 ];
 
@@ -97,13 +98,11 @@ export default function ContactPage() {
 
     setLoading(true);
     setTimeout(() => {
-      const existing = JSON.parse(localStorage.getItem('medicare_contact_messages') || '[]');
-      existing.push({
+      saveContactMessage({
         id: `msg-${Date.now()}`,
         ...form,
         submittedAt: new Date().toISOString(),
       });
-      localStorage.setItem('medicare_contact_messages', JSON.stringify(existing));
 
       setSubmitted(true);
       setLoading(false);
@@ -226,7 +225,7 @@ export default function ContactPage() {
                   </div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">تم استلام الرسالة!</h2>
                   <p className="text-sm text-gray-600 leading-relaxed mb-6">
-                    شكرًا لتواصلك مع ميدي كير. سيرد منسق دعم المرضى على بريدك الإلكتروني خلال ٢٤ ساعة.
+                    شكرًا لتواصلك مع ميدي كير. هذه نسخة تجريبية: تم حفظ رسالتك محليًا في هذا المتصفح فقط، وهي ظاهرة في لوحة الإدارة ضمن «رسائل التواصل». لن يتم إرسال بريد إلكتروني فعلي.
                   </p>
                   <button
                     type="button"

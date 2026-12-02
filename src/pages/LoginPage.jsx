@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, Heart, AlertCircle, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { getRoleDashboard } from '../utils/helpers';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -62,16 +63,10 @@ export default function LoginPage() {
       const result = login(email.trim(), password);
       if (result.success) {
         const from = location.state?.from;
-        if (from && result.user.role === 'patient') {
+        if (from) {
           navigate(from, { replace: true });
         } else {
-          const path =
-            result.user.role === 'doctor'
-              ? '/doctor-dashboard'
-              : result.user.role === 'admin'
-              ? '/admin-dashboard'
-              : '/dashboard';
-          navigate(path, { replace: true });
+          navigate(getRoleDashboard(result.user.role), { replace: true });
         }
       } else {
         setServerError(

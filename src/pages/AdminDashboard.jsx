@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Stethoscope, Calendar, Plus, Pencil, Trash2,
   Search, CheckCircle2, XCircle, DollarSign, Users, Star,
-  RotateCcw, Eye, AlertCircle, Clock,
+  RotateCcw, Eye, AlertCircle, Clock, MessageSquare,
 } from 'lucide-react';
 import DashboardLayout from '../components/layout/DashboardLayout';
 import DoctorAvatar from '../components/ui/DoctorAvatar';
@@ -18,19 +18,18 @@ import {
   generateAvailabilitySlots,
   formatDisplayDate,
   getBookingReference,
+  getContactMessages,
+  deleteContactMessage,
 } from '../utils/demoStorage';
+import { splitLanguages, isValidEmail, clampRating, formatPrice, bookingDateTime } from '../utils/helpers';
+import StatusBadge from '../components/ui/StatusBadge';
 
 const sidebarItems = [
   { path: '/admin-dashboard', label: 'نظرة عامة', icon: LayoutDashboard },
   { path: '/admin-dashboard/doctors', label: 'إدارة الأطباء', icon: Stethoscope },
   { path: '/admin-dashboard/appointments', label: 'جميع المواعيد', icon: Calendar },
+  { path: '/admin-dashboard/messages', label: 'رسائل التواصل', icon: MessageSquare },
 ];
-
-const statusLabels = {
-  confirmed: 'مؤكد',
-  accepted: 'مقبول',
-  cancelled: 'ملغى',
-};
 
 const emptyDoctorForm = {
   name: '',
@@ -65,6 +64,7 @@ export default function AdminDashboard() {
 
   const [doctorToDelete, setDoctorToDelete] = useState(null);
   const [bookingToCancel, setBookingToCancel] = useState(null);
+  const [messages, setMessages] = useState(() => getContactMessages());
 
   const allBookings = useMemo(() => {
     return [...getAllBookings()].sort((a, b) =>
@@ -74,7 +74,9 @@ export default function AdminDashboard() {
 
   const stats = useMemo(() => {
     const active = allBookings.filter((b) => b.status !== 'cancelled');
-    const revenue = active.reduce((sum, b) => sum + (Number(b.price) || 0), 0);
+    const revenue = allBookings
+      .filter((b) => b.status === 'accepted')
+      .reduce((sum, b) => sum + (Number(b.price) || 0), 0);
     return {
       totalDoctors: doctorsList.length,
       totalBookings: allBookings.length,
@@ -129,6 +131,8 @@ export default function AdminDashboard() {
     ? 'doctors'
     : location.pathname.includes('/appointments')
     ? 'appointments'
+    : location.pathname.includes('/messages')
+    ? 'messages'
     : 'overview';
 
   const pageTitle =
@@ -136,6 +140,8 @@ export default function AdminDashboard() {
       ? 'إدارة الأطباء'
       : activeSection === 'appointments'
       ? 'إدارة المواعيد'
+      : activeSection === 'messages'
+      ? 'رسائل التواصل'
       : 'نظرة عامة للإدارة';
 
   const openAddDoctor = () => {
@@ -169,9 +175,11 @@ export default function AdminDashboard() {
     const errs = {};
     if (!doctorForm.name.trim()) errs.name = 'اسم الطبيب مطلوب';
     if (!doctorForm.email.trim()) errs.email = 'البريد الإلكتروني مطلوب';
+    else if (!isValidEmail(doctorForm.email)) errs.email = 'يرجى إدخال بريد إلكتروني صحيح';
     if (!doctorForm.clinicName.trim()) errs.clinicName = 'اسم العيادة مطلوب';
     if (!doctorForm.price || Number(doctorForm.price) <= 0) errs.price = 'يرجى إدخال رسوم صحيحة';
-    if (!doctorForm.experience || Number(doctorForm.experience) < 0) errs.experience = 'يرجى إدخال مدة خبرة صحيحة';
+    if (!doctorForm.experience || Number(doctorForm.experience) < 0 || Number(doctorForm.experience) > 60) errs.experience = 'يرجى إدخال مدة خبرة صحيحة (٠–٦٠ سنة)';
+    if (!doctorForm.rating || Number(doctorForm.rating) < 1 || Number(doctorForm.rating) > 5) errs.rating = 'يجب أن يكون التقييم بين ١ و٥';
     if (!doctorForm.about.trim()) errs.about = 'النبذة التعريفية مطلوبة';
     setFormErrors(errs);
     return Object.keys(errs).length === 0;
@@ -182,10 +190,7 @@ export default function AdminDashboard() {
     if (!validateDoctorForm()) return;
 
     const specObj = specialties.find((s) => s.id === doctorForm.specialty) || specialties[0];
-    const parsedLanguages = doctorForm.languages
-      .split(',')
-      .map((l) => l.trim())
-      .filter(Boolean);
+    const parsedLanguages = splitLanguages(doctorForm.languages);
 
     if (editingDoctor) {
       const updated = doctorsList.map((d) =>
@@ -197,7 +202,7 @@ export default function AdminDashboard() {
               specialtyName: specObj.name,
               experience: Number(doctorForm.experience),
               price: Number(doctorForm.price),
-              rating: Math.min(5, Math.max(1, Number(doctorForm.rating) || 4.8)),
+              rating: clampRating(doctorForm.rating),
               gender: doctorForm.gender,
               phone: doctorForm.phone.trim(),
               email: doctorForm.email.trim(),
@@ -225,7 +230,7 @@ export default function AdminDashboard() {
         specialty: specObj.id,
         specialtyName: specObj.name,
         experience: Number(doctorForm.experience),
-        rating: Math.min(5, Math.max(1, Number(doctorForm.rating) || 4.8)),
+        rating: clampRating(doctorForm.rating),
         reviewCount: 24,
         price: Number(doctorForm.price),
         image: null,
@@ -243,7 +248,7 @@ export default function AdminDashboard() {
           address: doctorForm.clinicAddress.trim() || '٤٥٦ شارع المركز الطبي، نيويورك، نيويورك ١٠٠٠١',
           phone: doctorForm.phone.trim(),
         },
-        availability: generateAvailabilitySlots(),
+        availability: generateAvailabilitySlots(nextId),
         featured: false,
       };
       const updated = [newDoctor, ...doctorsList];
@@ -255,8 +260,17 @@ export default function AdminDashboard() {
     setEditingDoctor(null);
   };
 
+  const doctorToDeleteFutureCount = useMemo(() => {
+    if (!doctorToDelete) return 0;
+    const now = new Date();
+    return getAllBookings().filter(
+      (b) => String(b.doctorId) === String(doctorToDelete.id) && b.status !== 'cancelled' && bookingDateTime(b) > now
+    ).length;
+  }, [doctorToDelete, getAllBookings]);
+
   const handleConfirmDeleteDoctor = () => {
     if (!doctorToDelete) return;
+    if (doctorToDeleteFutureCount > 0) return; // blocked: future bookings exist
     const updated = doctorsList.filter((d) => d.id !== doctorToDelete.id);
     setDoctorsList(updated);
     saveStoredDoctors(updated);
@@ -279,7 +293,7 @@ export default function AdminDashboard() {
               { label: 'إجمالي الأطباء', value: stats.totalDoctors, icon: Stethoscope, color: 'text-primary-600 bg-primary-50' },
               { label: 'إجمالي المواعيد', value: stats.totalBookings, icon: Calendar, color: 'text-blue-600 bg-blue-50' },
               { label: 'الحجوزات النشطة', value: stats.activeBookings, icon: Users, color: 'text-emerald-600 bg-emerald-50' },
-              { label: 'إجمالي قيمة الحجوزات', value: `${stats.revenue} دولار`, icon: DollarSign, color: 'text-amber-600 bg-amber-50' },
+              { label: 'قيمة الحجوزات المقبولة', value: formatPrice(stats.revenue), icon: DollarSign, color: 'text-amber-600 bg-amber-50' },
             ].map((stat) => (
               <div key={stat.label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                 <div className={`w-10 h-10 rounded-xl ${stat.color} flex items-center justify-center mb-3`}>
@@ -305,7 +319,7 @@ export default function AdminDashboard() {
                     <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-primary-500 to-accent-500"
-                        style={{ width: `${Math.min(100, (s.count / Math.max(1, doctorsList.length)) * 300)}%` }}
+                        style={{ width: `${(s.count / Math.max(1, doctorsList.length)) * 100}%` }}
                       />
                     </div>
                   </div>
@@ -334,20 +348,10 @@ export default function AdminDashboard() {
                           {b.patientName} → {b.doctorName}
                         </p>
                         <p className="text-xs text-gray-500">
-                          {formatDisplayDate(b.date)} • {timeSlotLabels[b.time] || b.time} • {b.price} دولار
+                          {formatDisplayDate(b.date)} • {timeSlotLabels[b.time] || b.time} • {formatPrice(b.price)}
                         </p>
                       </div>
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize shrink-0 ${
-                          b.status === 'accepted'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : b.status === 'cancelled'
-                            ? 'bg-red-50 text-red-700'
-                            : 'bg-teal-50 text-teal-700'
-                        }`}
-                      >
-                        {statusLabels[b.status] || b.status}
-                      </span>
+                      <StatusBadge status={b.status} />
                     </div>
                   ))}
                 </div>
@@ -365,16 +369,18 @@ export default function AdminDashboard() {
           {/* Toolbar */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-col sm:flex-row gap-3 flex-1">
-              <div className="relative flex-1">
+              <form className="relative flex-1" onSubmit={(e) => e.preventDefault()}>
+                <label htmlFor="admin-doctor-search" className="sr-only">ابحث عن الأطباء</label>
                 <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
+                  id="admin-doctor-search"
                   type="text"
                   placeholder="ابحث عن الأطباء بالاسم أو العيادة أو البريد الإلكتروني..."
                   value={doctorSearch}
                   onChange={(e) => setDoctorSearch(e.target.value)}
                   className="w-full ps-9 pe-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
-              </div>
+              </form>
 
               <select
                 value={doctorSpecialtyFilter}
@@ -427,7 +433,7 @@ export default function AdminDashboard() {
                           <Star className="w-3 h-3 text-amber-500" fill="currentColor" />
                           {doc.rating}
                         </span>
-                        <span>{doc.price} دولار / زيارة</span>
+                        <span>{formatPrice(doc.price)} / زيارة</span>
                         <span>{doc.experience} سنة</span>
                       </div>
                     </div>
@@ -436,6 +442,7 @@ export default function AdminDashboard() {
                   <div className="flex items-center gap-1.5 shrink-0">
                     <Link
                       to={`/doctors/${doc.id}`}
+                      aria-label="عرض الملف الشخصي"
                       title="عرض الملف الشخصي"
                       className="p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                     >
@@ -444,6 +451,7 @@ export default function AdminDashboard() {
                     <button
                       type="button"
                       onClick={() => openEditDoctor(doc)}
+                      aria-label="تعديل الطبيب"
                       title="تعديل الطبيب"
                       className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
                     >
@@ -452,6 +460,7 @@ export default function AdminDashboard() {
                     <button
                       type="button"
                       onClick={() => setDoctorToDelete(doc)}
+                      aria-label="إزالة الطبيب"
                       title="إزالة الطبيب"
                       className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                     >
@@ -480,7 +489,7 @@ export default function AdminDashboard() {
             <div className="flex flex-wrap gap-2">
               {[
                 { key: 'all', label: 'الكل' },
-                { key: 'confirmed', label: 'مؤكد' },
+                { key: 'confirmed', label: 'بانتظار قبول الطبيب' },
                 { key: 'accepted', label: 'مقبول' },
                 { key: 'cancelled', label: 'ملغى' },
               ].map((item) => (
@@ -499,16 +508,18 @@ export default function AdminDashboard() {
               ))}
             </div>
 
-            <div className="relative w-full md:w-72">
+            <form className="relative w-full md:w-72" onSubmit={(e) => e.preventDefault()}>
+              <label htmlFor="admin-booking-search" className="sr-only">ابحث عن مريض أو طبيب أو رقم مرجعي</label>
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
+                id="admin-booking-search"
                 type="text"
                 placeholder="ابحث عن مريض أو طبيب أو رقم مرجعي..."
                 value={bookingSearch}
                 onChange={(e) => setBookingSearch(e.target.value)}
                 className="w-full ps-9 pe-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
-            </div>
+            </form>
           </div>
 
           {filteredBookings.length > 0 ? (
@@ -523,17 +534,7 @@ export default function AdminDashboard() {
                       <span className="text-xs font-semibold text-primary-700 bg-primary-50 px-2.5 py-0.5 rounded-full">
                         {getBookingReference(b.id)}
                       </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
-                          b.status === 'accepted'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : b.status === 'cancelled'
-                            ? 'bg-red-50 text-red-700'
-                            : 'bg-teal-50 text-teal-700'
-                        }`}
-                      >
-                        {statusLabels[b.status] || b.status}
-                      </span>
+                      <StatusBadge status={b.status} />
                     </div>
                     <p className="text-sm font-semibold text-gray-900">
                       المريض: {b.patientName} • الطبيب: {b.doctorName} ({b.specialty})
@@ -549,7 +550,7 @@ export default function AdminDashboard() {
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <DollarSign className="w-3.5 h-3.5 text-primary-500" />
-                        {b.price} دولار
+                        {formatPrice(b.price)}
                       </span>
                     </div>
                   </div>
@@ -591,7 +592,50 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* Add / Edit Doctor Modal */}
+            {/* CONTACT MESSAGES SECTION */}
+      {activeSection === 'messages' && (
+        <div className="space-y-4 animate-fadeIn">
+          <p className="text-sm text-gray-500">
+            رسائل التواصل المحفوظة محليًا في هذا المتصفح (نسخة تجريبية — لا يتم إرسال بريد إلكتروني فعلي).
+          </p>
+          {messages.length > 0 ? (
+            <div className="space-y-3">
+              {messages.map((m) => (
+                <div key={m.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-gray-900">{m.name} • {m.email}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        {m.subject} • {m.submittedAt ? new Date(m.submittedAt).toLocaleDateString('ar-EG') : ''}
+                        {m.phone ? ` • ${m.phone}` : ''}
+                      </p>
+                      <p className="text-sm text-gray-700 mt-2">{m.message}</p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="حذف الرسالة"
+                      onClick={() => setMessages(deleteContactMessage(m.id))}
+                      className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
+              <EmptyState
+                icon={MessageSquare}
+                title="لا توجد رسائل تواصل"
+                description="لم يرسل أحد رسالة عبر نموذج التواصل بعد."
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+{/* Add / Edit Doctor Modal */}
       <Modal
         isOpen={showDoctorModal}
         onClose={() => setShowDoctorModal(false)}
@@ -681,6 +725,7 @@ export default function AdminDashboard() {
                 onChange={(e) => setDoctorForm((p) => ({ ...p, rating: e.target.value }))}
                 className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
+              {formErrors.rating && <p className="text-xs text-red-600 mt-1">{formErrors.rating}</p>}
             </div>
 
             <div>
@@ -818,6 +863,13 @@ export default function AdminDashboard() {
             <p className="text-sm text-gray-600">
               هل تريد بالتأكيد إزالة <strong>{doctorToDelete.name}</strong> من قائمة الأطباء النشطين؟
             </p>
+            {doctorToDeleteFutureCount > 0 ? (
+              <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
+                لا يمكن إزالة هذا الطبيب لأنه لديه {doctorToDeleteFutureCount} {doctorToDeleteFutureCount === 1 ? 'موعد قادم' : 'مواعيد قادمة'} غير ملغاة. ألغِ تلك المواعيد أولًا، ثم أعد المحاولة.
+              </p>
+            ) : (
+              <p className="text-sm text-gray-500">ليس لهذا الطبيب مواعيد قادمة غير ملغاة.</p>
+            )}
             <div className="flex gap-3">
               <button
                 type="button"
@@ -829,7 +881,8 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={handleConfirmDeleteDoctor}
-                className="flex-1 py-2.5 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700 transition-colors cursor-pointer"
+                disabled={doctorToDeleteFutureCount > 0}
+                className="flex-1 py-2.5 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 إزالة الطبيب
               </button>

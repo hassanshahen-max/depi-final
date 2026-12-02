@@ -16,31 +16,17 @@ import {
   formatDisplayDate,
   formatShortDate,
   getBookingReference,
+  isSlotBlocked,
+  toggleBlockedSlot,
 } from '../utils/demoStorage';
+import { formatPrice } from '../utils/helpers';
+import StatusBadge from '../components/ui/StatusBadge';
 
 const sidebarItems = [
   { path: '/doctor-dashboard', label: 'نظرة عامة', icon: LayoutDashboard },
   { path: '/doctor-dashboard/appointments', label: 'المواعيد', icon: Calendar },
   { path: '/doctor-dashboard/schedule', label: 'جدولي', icon: Clock },
 ];
-
-function StatusBadge({ status }) {
-  const styles = {
-    confirmed: 'bg-amber-50 text-amber-700 border-amber-200',
-    accepted: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    cancelled: 'bg-red-50 text-red-700 border-red-200',
-  };
-  const labels = {
-    confirmed: 'بانتظار المراجعة',
-    accepted: 'مقبول',
-    cancelled: 'ملغى',
-  };
-  return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${styles[status] || styles.confirmed}`}>
-      {labels[status] || status}
-    </span>
-  );
-}
 
 export default function DoctorDashboard() {
   const location = useLocation();
@@ -50,6 +36,7 @@ export default function DoctorDashboard() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [bookingToCancel, setBookingToCancel] = useState(null);
+  const [, setBlockedTick] = useState(0);
 
   const doctorId = user?.doctorId || 1;
 
@@ -69,7 +56,7 @@ export default function DoctorDashboard() {
     const accepted = doctorBookings.filter((b) => b.status === 'accepted').length;
     const cancelled = doctorBookings.filter((b) => b.status === 'cancelled').length;
     const revenue = doctorBookings
-      .filter((b) => b.status !== 'cancelled')
+      .filter((b) => b.status === 'accepted')
       .reduce((sum, b) => sum + (Number(b.price) || 0), 0);
     return { total: doctorBookings.length, pending, accepted, cancelled, revenue };
   }, [doctorBookings]);
@@ -122,7 +109,7 @@ export default function DoctorDashboard() {
             </span>
             <StatusBadge status={booking.status} />
             <span className="text-xs font-semibold text-gray-700 bg-gray-100 px-2.5 py-0.5 rounded-full">
-              {booking.price} دولار
+              {formatPrice(booking.price)}
             </span>
           </div>
 
@@ -215,7 +202,7 @@ export default function DoctorDashboard() {
               </div>
               <div className="bg-primary-50 px-4 py-3 rounded-xl text-start sm:text-end">
                 <p className="text-xs text-primary-700 font-medium">رسوم الاستشارة</p>
-                <p className="text-2xl font-bold text-primary-800">{doctorProfile.price} دولار</p>
+                <p className="text-2xl font-bold text-primary-800">{formatPrice(doctorProfile.price)}</p>
               </div>
             </div>
           )}
@@ -226,7 +213,7 @@ export default function DoctorDashboard() {
               { label: 'إجمالي المواعيد', value: stats.total, icon: Calendar, color: 'text-blue-600 bg-blue-50' },
               { label: 'بانتظار المراجعة', value: stats.pending, icon: Clock, color: 'text-amber-600 bg-amber-50' },
               { label: 'الزيارات المقبولة', value: stats.accepted, icon: CheckCircle2, color: 'text-emerald-600 bg-emerald-50' },
-              { label: 'الإيرادات التقديرية', value: `${stats.revenue} دولار`, icon: DollarSign, color: 'text-primary-600 bg-primary-50' },
+              { label: 'قيمة الحجوزات المقبولة', value: formatPrice(stats.revenue), icon: DollarSign, color: 'text-primary-600 bg-primary-50' },
             ].map((stat) => (
               <div key={stat.label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                 <div className={`w-10 h-10 rounded-xl ${stat.color} flex items-center justify-center mb-3`}>
@@ -284,16 +271,18 @@ export default function DoctorDashboard() {
               ))}
             </div>
 
-            <div className="relative w-full md:w-64">
+            <form className="relative w-full md:w-64" onSubmit={(e) => e.preventDefault()}>
+              <label htmlFor="doctor-search" className="sr-only">ابحث عن مريض أو رقم مرجعي</label>
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
+                id="doctor-search"
                 type="text"
                 placeholder="ابحث عن مريض أو رقم مرجعي..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full ps-9 pe-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
-            </div>
+            </form>
           </div>
 
           {filteredBookings.length > 0 ? (
@@ -318,7 +307,7 @@ export default function DoctorDashboard() {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-1">توفر المواعيد خلال ١٤ يومًا</h2>
             <p className="text-sm text-gray-500 mb-6">
-              المواعيد التي حجزها المرضى مميزة باللون الفيروزي.
+              المواعيد التي حجزها المرضى مميزة باللون الفيروزي. اضغط على أي وقت متاح لحظره أو إلغاء حظره — والأوقات المحظورة لا تظهر للمرضى عند الحجز.
             </p>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -335,18 +324,29 @@ export default function DoctorDashboard() {
                         const booked = doctorBookings.find(
                           (b) => b.date === date && b.time === time && b.status !== 'cancelled'
                         );
+                        const blocked = isSlotBlocked(doctorProfile.id, date, time);
                         return (
-                          <span
+                          <button
                             key={time}
-                            title={booked ? `حجزه ${booked.patientName}` : 'متاح'}
+                            type="button"
+                            disabled={Boolean(booked)}
+                            aria-pressed={blocked}
+                            aria-label={booked ? `محجوز: ${booked.patientName}` : blocked ? `وقت محظور ${timeSlotLabels[time] || time}، اضغط لإلغاء الحظر` : `وقت متاح ${timeSlotLabels[time] || time}، اضغط للحظر`}
+                            title={booked ? `حجزه ${booked.patientName}` : blocked ? 'محظور — اضغط لإلغاء الحظر' : 'متاح — اضغط للحظر'}
+                            onClick={() => {
+                              toggleBlockedSlot(doctorProfile.id, date, time);
+                              setBlockedTick((t) => t + 1);
+                            }}
                             className={`px-2 py-1 rounded-lg text-[11px] font-medium ${
                               booked
-                                ? 'bg-primary-600 text-white'
-                                : 'bg-white text-gray-600 border border-gray-200'
+                                ? 'bg-primary-600 text-white cursor-default'
+                                : blocked
+                                ? 'bg-gray-200 text-gray-400 border border-gray-300 line-through cursor-pointer'
+                                : 'bg-white text-gray-600 border border-gray-200 hover:border-primary-300 cursor-pointer'
                             }`}
                           >
                             {timeSlotLabels[time] || time}
-                          </span>
+                          </button>
                         );
                       })}
                     </div>

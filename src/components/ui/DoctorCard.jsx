@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Star, MapPin, Clock, DollarSign } from 'lucide-react';
 import DoctorAvatar from './DoctorAvatar';
+import { formatPrice } from '../../utils/helpers';
 
 export default function DoctorCard({ doctor }) {
   return (
@@ -31,7 +32,7 @@ export default function DoctorCard({ doctor }) {
           </div>
           <div className="flex items-center gap-1.5 text-gray-500">
             <DollarSign className="w-3.5 h-3.5" />
-            <span className="text-xs">{doctor.price} دولار / زيارة</span>
+            <span className="text-xs">{formatPrice(doctor.price)} / زيارة</span>
           </div>
           <div className="flex items-center gap-1.5 text-gray-500 col-span-2">
             <MapPin className="w-3.5 h-3.5 shrink-0" />

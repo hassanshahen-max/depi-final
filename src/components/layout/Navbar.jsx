@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Heart, User, LogOut, LayoutDashboard, ChevronDown } from 'lucide-react';
+import { Menu, X, Heart, LogOut, LayoutDashboard, ChevronDown } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { getRoleDashboard } from '../../utils/helpers';
 
 const roleLabels = { patient: 'مريض', doctor: 'طبيب', admin: 'مدير النظام' };
 
@@ -13,6 +14,13 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   const isActive = (path) => location.pathname === path;
+
+  useEffect(() => {
+    if (!showDropdown) return;
+    const onKey = (e) => { if (e.key === 'Escape') setShowDropdown(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showDropdown]);
 
   const navLinks = [
     { path: '/', label: 'الرئيسية' },
@@ -27,14 +35,7 @@ export default function Navbar() {
     navigate('/');
   };
 
-  const getDashboardPath = () => {
-    if (!user) return '/login';
-    switch (user.role) {
-      case 'doctor': return '/doctor-dashboard';
-      case 'admin': return '/admin-dashboard';
-      default: return '/dashboard';
-    }
-  };
+  const getDashboardPath = () => (user ? getRoleDashboard(user.role) : '/login');
 
   return (
     <nav className="fixed top-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm">
@@ -71,6 +72,8 @@ export default function Navbar() {
               <div className="relative">
                 <button
                   onClick={() => setShowDropdown(!showDropdown)}
+                  aria-expanded={showDropdown}
+                  aria-haspopup="true"
                   className="flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors"
                 >
                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-accent-400 flex items-center justify-center">
@@ -130,6 +133,7 @@ export default function Navbar() {
           <button
             onClick={() => setIsOpen(!isOpen)}
             aria-label={isOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+            aria-expanded={isOpen}
             className="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
           >
             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

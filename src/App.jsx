@@ -1,26 +1,24 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { BookingProvider } from './context/BookingContext';
-import { ensureDemoBookingsSeeded } from './utils/demoStorage';
+import { getRoleDashboard } from './utils/helpers';
 
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import LoadingSpinner from './components/ui/LoadingSpinner';
+import ErrorBoundary from './components/ui/ErrorBoundary';
 
-import HomePage from './pages/HomePage';
-import DoctorsPage from './pages/DoctorsPage';
-import DoctorProfilePage from './pages/DoctorProfilePage';
-import AboutPage from './pages/AboutPage';
-import ContactPage from './pages/ContactPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import PatientDashboard from './pages/PatientDashboard';
-import DoctorDashboard from './pages/DoctorDashboard';
-import AdminDashboard from './pages/AdminDashboard';
-
-// Seed demo bookings once before BookingProvider initializes from localStorage
-ensureDemoBookingsSeeded();
+const HomePage = lazy(() => import('./pages/HomePage'));
+const DoctorsPage = lazy(() => import('./pages/DoctorsPage'));
+const DoctorProfilePage = lazy(() => import('./pages/DoctorProfilePage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const PatientDashboard = lazy(() => import('./pages/PatientDashboard'));
+const DoctorDashboard = lazy(() => import('./pages/DoctorDashboard'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -42,17 +40,6 @@ function PublicLayout({ children }) {
       <Footer />
     </div>
   );
-}
-
-function getRoleDashboard(role) {
-  switch (role) {
-    case 'doctor':
-      return '/doctor-dashboard';
-    case 'admin':
-      return '/admin-dashboard';
-    default:
-      return '/dashboard';
-  }
 }
 
 function ProtectedRoute({ allowedRoles, children }) {
@@ -130,155 +117,162 @@ export default function App() {
       <AuthProvider>
         <BookingProvider>
           <ScrollToTop />
-          <Routes>
-            {/* Public Website Routes */}
-            <Route
-              path="/"
-              element={
-                <PublicLayout>
-                  <HomePage />
-                </PublicLayout>
+          <ErrorBoundary>
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                  <LoadingSpinner size="lg" text="جارٍ تحميل الصفحة..." />
+                </div>
               }
-            />
-            <Route
-              path="/doctors"
-              element={
-                <PublicLayout>
-                  <DoctorsPage />
-                </PublicLayout>
-              }
-            />
-            <Route
-              path="/doctors/:id"
-              element={
-                <PublicLayout>
-                  <DoctorProfilePage />
-                </PublicLayout>
-              }
-            />
-            <Route
-              path="/about"
-              element={
-                <PublicLayout>
-                  <AboutPage />
-                </PublicLayout>
-              }
-            />
-            <Route
-              path="/contact"
-              element={
-                <PublicLayout>
-                  <ContactPage />
-                </PublicLayout>
-              }
-            />
-
-            {/* Auth Routes */}
-            <Route
-              path="/login"
-              element={
-                <GuestOnlyRoute>
-                  <LoginPage />
-                </GuestOnlyRoute>
-              }
-            />
-            <Route
-              path="/register"
-              element={
-                <GuestOnlyRoute>
-                  <RegisterPage />
-                </GuestOnlyRoute>
-              }
-            />
-
-            {/* Patient Dashboard Routes */}
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute allowedRoles={['patient']}>
-                  <PatientDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/dashboard/appointments"
-              element={
-                <ProtectedRoute allowedRoles={['patient']}>
-                  <PatientDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/dashboard/profile"
-              element={
-                <ProtectedRoute allowedRoles={['patient']}>
-                  <PatientDashboard />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Doctor Dashboard Routes */}
-            <Route
-              path="/doctor-dashboard"
-              element={
-                <ProtectedRoute allowedRoles={['doctor']}>
-                  <DoctorDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/doctor-dashboard/appointments"
-              element={
-                <ProtectedRoute allowedRoles={['doctor']}>
-                  <DoctorDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/doctor-dashboard/schedule"
-              element={
-                <ProtectedRoute allowedRoles={['doctor']}>
-                  <DoctorDashboard />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Admin Dashboard Routes */}
-            <Route
-              path="/admin-dashboard"
-              element={
-                <ProtectedRoute allowedRoles={['admin']}>
-                  <AdminDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin-dashboard/doctors"
-              element={
-                <ProtectedRoute allowedRoles={['admin']}>
-                  <AdminDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin-dashboard/appointments"
-              element={
-                <ProtectedRoute allowedRoles={['admin']}>
-                  <AdminDashboard />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Fallback */}
-            <Route
-              path="*"
-              element={
-                <PublicLayout>
-                  <NotFoundPage />
-                </PublicLayout>
-              }
-            />
-          </Routes>
+            >
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <PublicLayout>
+                      <HomePage />
+                    </PublicLayout>
+                  }
+                />
+                <Route
+                  path="/doctors"
+                  element={
+                    <PublicLayout>
+                      <DoctorsPage />
+                    </PublicLayout>
+                  }
+                />
+                <Route
+                  path="/doctors/:id"
+                  element={
+                    <PublicLayout>
+                      <DoctorProfilePage />
+                    </PublicLayout>
+                  }
+                />
+                <Route
+                  path="/about"
+                  element={
+                    <PublicLayout>
+                      <AboutPage />
+                    </PublicLayout>
+                  }
+                />
+                <Route
+                  path="/contact"
+                  element={
+                    <PublicLayout>
+                      <ContactPage />
+                    </PublicLayout>
+                  }
+                />
+                <Route
+                  path="/login"
+                  element={
+                    <GuestOnlyRoute>
+                      <LoginPage />
+                    </GuestOnlyRoute>
+                  }
+                />
+                <Route
+                  path="/register"
+                  element={
+                    <GuestOnlyRoute>
+                      <RegisterPage />
+                    </GuestOnlyRoute>
+                  }
+                />
+                <Route
+                  path="/dashboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['patient']}>
+                      <PatientDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/dashboard/appointments"
+                  element={
+                    <ProtectedRoute allowedRoles={['patient']}>
+                      <PatientDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/dashboard/profile"
+                  element={
+                    <ProtectedRoute allowedRoles={['patient']}>
+                      <PatientDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/doctor-dashboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['doctor']}>
+                      <DoctorDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/doctor-dashboard/appointments"
+                  element={
+                    <ProtectedRoute allowedRoles={['doctor']}>
+                      <DoctorDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/doctor-dashboard/schedule"
+                  element={
+                    <ProtectedRoute allowedRoles={['doctor']}>
+                      <DoctorDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin-dashboard"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <AdminDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin-dashboard/doctors"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <AdminDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin-dashboard/appointments"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <AdminDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin-dashboard/messages"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <AdminDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="*"
+                  element={
+                    <PublicLayout>
+                      <NotFoundPage />
+                    </PublicLayout>
+                  }
+                />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
         </BookingProvider>
       </AuthProvider>
     </BrowserRouter>

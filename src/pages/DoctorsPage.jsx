@@ -1,17 +1,39 @@
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, X, Star, ChevronDown } from 'lucide-react';
-import { doctors, specialties } from '../data/mockData';
+import { specialties } from '../data/mockData';
+import { getStoredDoctors } from '../utils/demoStorage';
 import DoctorCard from '../components/ui/DoctorCard';
 import EmptyState from '../components/ui/EmptyState';
 
 export default function DoctorsPage() {
-  const [searchParams] = useSearchParams();
-  const initialSearch = searchParams.get('search') || '';
-  const initialSpecialty = searchParams.get('specialty') || '';
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Two-way URL sync: the URL is the single source of truth for the
+  // search/specialty filters. Home links, Back/Forward and sharing drive
+  // the filters from the URL, and changing a filter here writes back to
+  // the URL (see setParam below), so the two can never drift apart and
+  // no sync effect — and no update loop — is needed. Typing in the search
+  // box replaces the current history entry (one keystroke must not create
+  // one entry per letter); changing the specialty or clearing a filter
+  // pushes a new entry, so Back/Forward step through filters. Pressing
+  // Enter in the search box just submits the form — the query is already
+  // in the URL from typing, and the list filters live as you type.
+  const search = searchParams.get('search') || '';
+  const specialty = searchParams.get('specialty') || '';
+  // Single source of truth: stored doctors (admin changes are visible here).
+  const [doctors] = useState(() => getStoredDoctors());
 
-  const [search, setSearch] = useState(initialSearch);
-  const [specialty, setSpecialty] = useState(initialSpecialty);
+  const setParam = (key, value, { replace = false } = {}) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace }
+    );
+  };
   const [maxPrice, setMaxPrice] = useState('');
   const [minRating, setMinRating] = useState('');
   const [sortBy, setSortBy] = useState('rating');
@@ -67,11 +89,16 @@ export default function DoctorsPage() {
     }
 
     return result;
-  }, [search, specialty, maxPrice, minRating, sortBy]);
+  }, [search, specialty, maxPrice, minRating, sortBy, doctors]);
 
   const clearFilters = () => {
-    setSearch('');
-    setSpecialty('');
+    // One history entry for clearing both URL filters, not one per filter.
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('search');
+      next.delete('specialty');
+      return next;
+    });
     setMaxPrice('');
     setMinRating('');
     setSortBy('rating');
@@ -96,22 +123,28 @@ export default function DoctorsPage() {
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-6">
           <div className="flex flex-col md:flex-row gap-3">
             {/* Search */}
-            <div className="relative flex-1">
+            <form
+              className="relative flex-1"
+              onSubmit={(e) => e.preventDefault()}
+            >
+              <label htmlFor="doctors-search" className="sr-only">ابحث باسم الطبيب أو التخصص</label>
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
+                id="doctors-search"
                 type="text"
                 placeholder="ابحث باسم الطبيب أو التخصص..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => setParam('search', e.target.value, { replace: true })}
                 className="w-full ps-10 pe-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
               />
-            </div>
+            </form>
 
             {/* Specialty Select */}
             <div className="relative">
               <select
+                aria-label="تصفية حسب التخصص"
                 value={specialty}
-                onChange={(e) => setSpecialty(e.target.value)}
+                onChange={(e) => setParam('specialty', e.target.value)}
                 className="appearance-none w-full md:w-48 ps-4 pe-10 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
               >
                 <option value="">جميع التخصصات</option>
@@ -125,6 +158,7 @@ export default function DoctorsPage() {
             {/* Sort */}
             <div className="relative">
               <select
+                aria-label="ترتيب النتائج"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="appearance-none w-full md:w-44 ps-4 pe-10 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
@@ -159,6 +193,7 @@ export default function DoctorsPage() {
                 <label className="block text-xs font-medium text-gray-500 mb-1.5">أعلى سعر (دولار)</label>
                 <input
                   type="number"
+                  aria-label="أعلى سعر بالدولار"
                   placeholder="مثال: ١٥٠"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(e.target.value)}
@@ -195,25 +230,25 @@ export default function DoctorsPage() {
             {search && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary-50 text-primary-700 text-xs font-medium rounded-full">
                 البحث: {search}
-                <button onClick={() => setSearch('')}><X className="w-3 h-3" /></button>
+                <button type="button" aria-label="مسح البحث" onClick={() => setParam('search', '')}><X className="w-3 h-3" /></button>
               </span>
             )}
             {specialty && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary-50 text-primary-700 text-xs font-medium rounded-full">
                 {specialties.find((s) => s.id === specialty)?.name}
-                <button onClick={() => setSpecialty('')}><X className="w-3 h-3" /></button>
+                <button type="button" aria-label="مسح التخصص" onClick={() => setParam('specialty', '')}><X className="w-3 h-3" /></button>
               </span>
             )}
             {maxPrice && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary-50 text-primary-700 text-xs font-medium rounded-full">
                 الحد الأقصى: {maxPrice} دولار
-                <button onClick={() => setMaxPrice('')}><X className="w-3 h-3" /></button>
+                <button type="button" aria-label="مسح الحد الأقصى للسعر" onClick={() => setMaxPrice('')}><X className="w-3 h-3" /></button>
               </span>
             )}
             {minRating && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary-50 text-primary-700 text-xs font-medium rounded-full">
                 التقييم: {minRating} فأعلى
-                <button onClick={() => setMinRating('')}><X className="w-3 h-3" /></button>
+                <button type="button" aria-label="مسح التقييم" onClick={() => setMinRating('')}><X className="w-3 h-3" /></button>
               </span>
             )}
             <button

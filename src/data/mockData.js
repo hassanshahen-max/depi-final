@@ -42,7 +42,6 @@ export const doctors = [
       address: '٤٥٦ شارع المركز الطبي، جناح ٣٠٢، نيويورك، نيويورك ١٠٠٠١',
       phone: '+1 (555) 234-5679',
     },
-    availability: generateAvailability(),
     featured: true,
   },
   {
@@ -71,7 +70,6 @@ export const doctors = [
       address: '٧٨٩ جادة صحة الدماغ، جناح ٥٠١، نيويورك، نيويورك ١٠٠٠٢',
       phone: '+1 (555) 345-6780',
     },
-    availability: generateAvailability(),
     featured: true,
   },
   {
@@ -100,7 +98,6 @@ export const doctors = [
       address: '١٢٣ ممر الجمال، جناح ٢٠٥، نيويورك، نيويورك ١٠٠٠٣',
       phone: '+1 (555) 456-7891',
     },
-    availability: generateAvailability(),
     featured: true,
   },
   {
@@ -129,7 +126,6 @@ export const doctors = [
       address: '٥٦٧ جادة صحة المفاصل، جناح ٤٠١، نيويورك، نيويورك ١٠٠٠٤',
       phone: '+1 (555) 567-8902',
     },
-    availability: generateAvailability(),
     featured: false,
   },
   {
@@ -158,7 +154,6 @@ export const doctors = [
       address: '٨٩٠ طريق الأطفال، جناح ١٠٢، نيويورك، نيويورك ١٠٠٠٥',
       phone: '+1 (555) 678-9013',
     },
-    availability: generateAvailability(),
     featured: true,
   },
   {
@@ -187,7 +182,6 @@ export const doctors = [
       address: '٢٣٤ شارع البصر، جناح ٦٠٣، نيويورك، نيويورك ١٠٠٠٦',
       phone: '+1 (555) 789-0124',
     },
-    availability: generateAvailability(),
     featured: false,
   },
   {
@@ -216,7 +210,6 @@ export const doctors = [
       address: '٣٤٥ شارع العافية، جناح ٧٠٧، نيويورك، نيويورك ١٠٠٠٧',
       phone: '+1 (555) 890-1235',
     },
-    availability: generateAvailability(),
     featured: false,
   },
   {
@@ -245,7 +238,6 @@ export const doctors = [
       address: '٤٥٦ ساحة طب الأسنان، جناح ٢٠١، نيويورك، نيويورك ١٠٠٠٨',
       phone: '+1 (555) 901-2346',
     },
-    availability: generateAvailability(),
     featured: false,
   },
   {
@@ -274,7 +266,6 @@ export const doctors = [
       address: '٥٦٧ شارع صحة المرأة، جناح ٣٠٤، نيويورك، نيويورك ١٠٠٠٩',
       phone: '+1 (555) 012-3457',
     },
-    availability: generateAvailability(),
     featured: true,
   },
   {
@@ -303,7 +294,6 @@ export const doctors = [
       address: '٧٨٩ ممر الرعاية الأولية، جناح ١٠١، نيويورك، نيويورك ١٠٠١٠',
       phone: '+1 (555) 123-4568',
     },
-    availability: generateAvailability(),
     featured: false,
   },
   {
@@ -332,7 +322,6 @@ export const doctors = [
       address: '٨٩٠ جادة صحة السمع، جناح ٥٠٥، نيويورك، نيويورك ١٠٠١١',
       phone: '+1 (555) 234-5680',
     },
-    availability: generateAvailability(),
     featured: false,
   },
   {
@@ -361,7 +350,6 @@ export const doctors = [
       address: '١٢٣ طريق المسالك البولية، جناح ٤٠٦، نيويورك، نيويورك ١٠٠١٢',
       phone: '+1 (555) 345-6781',
     },
-    availability: generateAvailability(),
     featured: false,
   },
   {
@@ -390,7 +378,6 @@ export const doctors = [
       address: '٤٥٦ شارع المركز الطبي، جناح ٣١٠، نيويورك، نيويورك ١٠٠٠١',
       phone: '+1 (555) 456-7892',
     },
-    availability: generateAvailability(),
     featured: false,
   },
   {
@@ -419,7 +406,6 @@ export const doctors = [
       address: '٧٨٩ جادة صحة الدماغ، جناح ٥١٠، نيويورك، نيويورك ١٠٠٠٢',
       phone: '+1 (555) 567-8903',
     },
-    availability: generateAvailability(),
     featured: true,
   },
   {
@@ -448,7 +434,6 @@ export const doctors = [
       address: '١٢٣ ممر الجمال، جناح ٢١٠، نيويورك، نيويورك ١٠٠٠٣',
       phone: '+1 (555) 678-9014',
     },
-    availability: generateAvailability(),
     featured: false,
   },
   {
@@ -477,7 +462,6 @@ export const doctors = [
       address: '٢٣٤ شارع مركز العمود الفقري، جناح ٨٠١، نيويورك، نيويورك ١٠٠١٣',
       phone: '+1 (555) 789-0125',
     },
-    availability: generateAvailability(),
     featured: false,
   },
 ];
@@ -528,10 +512,10 @@ export const testimonials = [
 ];
 
 export const stats = [
-  { label: 'الأطباء المسجلون', value: '200+' },
-  { label: 'المرضى السعداء', value: '15,000+' },
-  { label: 'التخصصات', value: '12+' },
-  { label: 'سنوات الخدمة', value: '8+' },
+  { label: 'الأطباء المسجلون', value: '16' },
+  { label: 'التخصصات الطبية', value: '12' },
+  { label: 'متوسط تقييم الأطباء', value: '4.8' },
+  { label: 'أيام الحجز المتاحة', value: '14' },
 ];
 
 // Demo user accounts
@@ -568,36 +552,6 @@ export const demoUsers = {
     avatar: null,
   },
 };
-
-// Helper function to generate available time slots for the next 14 days
-function generateAvailability() {
-  const availability = {};
-  const today = new Date();
-
-  for (let i = 1; i <= 14; i++) {
-    const date = new Date(today);
-    date.setDate(today.getDate() + i);
-
-    // Skip some Sundays randomly
-    if (date.getDay() === 0 && Math.random() > 0.3) continue;
-
-    const dateStr = date.toISOString().split('T')[0];
-    const allSlots = [
-      '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
-      '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
-      '17:00', '17:30',
-    ];
-
-    // Randomly remove some slots to simulate realistic availability
-    const availableSlots = allSlots.filter(() => Math.random() > 0.3);
-
-    if (availableSlots.length > 0) {
-      availability[dateStr] = availableSlots;
-    }
-  }
-
-  return availability;
-}
 
 export const timeSlotLabels = {
   '09:00': '٩:٠٠ صباحًا', '09:30': '٩:٣٠ صباحًا',

@@ -29,6 +29,7 @@ export default function DashboardLayout({ children, sidebarItems, title }) {
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           aria-label={sidebarOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+          aria-expanded={sidebarOpen}
           className="p-2 rounded-lg hover:bg-gray-100"
         >
           {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

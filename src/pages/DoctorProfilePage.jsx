@@ -8,9 +8,11 @@ import {
 import { timeSlotLabels, testimonials } from '../data/mockData';
 import { useAuth } from '../context/AuthContext';
 import { useBooking } from '../context/BookingContext';
-import { getStoredDoctors, formatShortDate, formatDisplayDate, getBookingReference } from '../utils/demoStorage';
+import { getStoredDoctors, formatShortDate, formatDisplayDate, getBookingReference, isSlotBlocked } from '../utils/demoStorage';
+import { getRoleDashboard, formatPrice } from '../utils/helpers';
 import DoctorAvatar from '../components/ui/DoctorAvatar';
 import Modal from '../components/ui/Modal';
+import StatusBadge from '../components/ui/StatusBadge';
 
 export default function DoctorProfilePage() {
   const { id } = useParams();
@@ -49,6 +51,16 @@ export default function DoctorProfilePage() {
       .sort();
   }, [doctor]);
 
+  // Reset all booking state when navigating to a different doctor.
+  useEffect(() => {
+    setSelectedDate('');
+    setSelectedTime('');
+    setVisitReason('');
+    setBookingResult(null);
+    setConfirmedBooking(null);
+    setShowConfirmation(false);
+  }, [id]);
+
   useEffect(() => {
     if (availableDates.length > 0 && !selectedDate) {
       setSelectedDate(availableDates[0]);
@@ -74,12 +86,18 @@ export default function DoctorProfilePage() {
     );
   }
 
-  const availableSlots = selectedDate ? doctor.availability?.[selectedDate] || [] : [];
+  const availableSlots = selectedDate
+    ? (doctor.availability?.[selectedDate] || []).filter((t) => !isSlotBlocked(doctor.id, selectedDate, t))
+    : [];
 
   const handleInitiateBooking = () => {
     setBookingResult(null);
     if (!user) {
       navigate('/login', { state: { from: `/doctors/${doctor.id}#booking` } });
+      return;
+    }
+    if (user.role !== 'patient') {
+      setBookingResult({ success: false, error: 'role' });
       return;
     }
     if (!selectedDate || !selectedTime) return;
@@ -124,7 +142,7 @@ export default function DoctorProfilePage() {
         {/* Back button */}
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/doctors')}
           className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-primary-600 transition-colors mb-6 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -174,7 +192,7 @@ export default function DoctorProfilePage() {
                     <div className="flex items-center gap-2 bg-gray-50 px-3.5 py-2.5 rounded-xl">
                       <DollarSign className="w-4 h-4 text-primary-600 shrink-0" />
                       <span>
-                        <strong className="text-gray-900">{doctor.price} دولار</strong> رسوم الاستشارة
+                        <strong className="text-gray-900">{formatPrice(doctor.price)}</strong> رسوم الاستشارة
                       </span>
                     </div>
                   </div>
@@ -261,7 +279,8 @@ export default function DoctorProfilePage() {
 
             {/* Patient Feedback */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 lg:p-8">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">آراء المرضى</h2>
+              <h2 className="text-lg font-semibold text-gray-900 mb-1">آراء عامة من مرضى المنصة</h2>
+              <p className="text-xs text-gray-500 mb-4">هذه آراء عامة من مرضى المنصة، وليست تقييمات خاصة بهذا الطبيب.</p>
               <div className="grid sm:grid-cols-2 gap-4">
                 {displayReviews.map((rev) => (
                   <div key={rev.id} className="p-4 rounded-xl bg-gray-50 border border-gray-100">
@@ -287,7 +306,7 @@ export default function DoctorProfilePage() {
               <div className="bg-white rounded-2xl border border-gray-100 shadow-md p-6">
                 <div className="flex items-center justify-between mb-1">
                   <h2 className="text-lg font-bold text-gray-900">احجز موعدًا</h2>
-                  <span className="text-sm font-bold text-primary-600">{doctor.price} دولار</span>
+                  <span className="text-sm font-bold text-primary-600">{formatPrice(doctor.price)}</span>
                 </div>
                 <p className="text-xs text-gray-500 mb-5">اختر تاريخًا ووقتًا متاحين أدناه</p>
 
@@ -300,7 +319,7 @@ export default function DoctorProfilePage() {
                     {availableDates.length > 0 ? (
                       availableDates.map((date) => {
                         const slotsForDay = doctor.availability[date] || [];
-                        const openCount = slotsForDay.filter((t) => !isSlotBooked(doctor.id, date, t)).length;
+                        const openCount = slotsForDay.filter((t) => !isSlotBooked(doctor.id, date, t) && !isSlotBlocked(doctor.id, date, t)).length;
                         return (
                           <button
                             key={date}
@@ -399,7 +418,7 @@ export default function DoctorProfilePage() {
                       <strong>{timeSlotLabels[selectedTime] || selectedTime}</strong>
                     </p>
                     <p className="text-xs text-primary-700 mt-0.5">
-                      الرسوم: <strong>{doctor.price} دولار</strong> • {doctor.clinic?.name}
+                      الرسوم: <strong>{formatPrice(doctor.price)}</strong> • {doctor.clinic?.name}
                     </p>
                   </div>
                 )}
@@ -411,6 +430,8 @@ export default function DoctorProfilePage() {
                     <p className="text-xs text-red-700">
                       {bookingResult.error === 'This time slot is already booked'
                         ? 'تم حجز هذا الموعد بالفعل'
+                        : bookingResult.error === 'role'
+                        ? 'الحجز متاح لحسابات المرضى فقط. سجّل الدخول بحساب مريض للحجز.'
                         : bookingResult.error}
                     </p>
                   </div>
@@ -420,14 +441,14 @@ export default function DoctorProfilePage() {
                 <button
                   type="button"
                   onClick={handleInitiateBooking}
-                  disabled={!selectedDate || !selectedTime}
+                  disabled={!selectedDate || !selectedTime || (user && user.role !== 'patient')}
                   className="w-full py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl hover:from-primary-700 hover:to-accent-700 transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  {user ? 'احجز موعدًا' : 'سجّل الدخول للحجز'}
+                  {user && user.role !== 'patient' ? 'الحجز للمرضى فقط' : user ? 'احجز موعدًا' : 'سجّل الدخول للحجز'}
                 </button>
 
                 <p className="text-[11px] text-gray-400 text-center mt-3">
-                  إلغاء مجاني وتأكيد فوري للحجز
+                  إلغاء مجاني قبل ٢٤ ساعة من الموعد
                 </p>
               </div>
             </div>
@@ -475,7 +496,7 @@ export default function DoctorProfilePage() {
             )}
             <div className="flex justify-between border-t border-gray-200 pt-2.5 mt-2">
               <span className="text-sm font-semibold text-gray-800">رسوم الاستشارة</span>
-              <span className="text-base font-bold text-primary-600">{doctor.price} دولار</span>
+              <span className="text-base font-bold text-primary-600">{formatPrice(doctor.price)}</span>
             </div>
           </div>
 
@@ -502,19 +523,19 @@ export default function DoctorProfilePage() {
       <Modal
         isOpen={Boolean(confirmedBooking)}
         onClose={() => setConfirmedBooking(null)}
-        title="تم تأكيد الحجز!"
+        title="تم إرسال طلب الحجز!"
       >
         {confirmedBooking && (
           <div className="text-center">
             <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-9 h-9 text-green-600" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-1">تم حجز الموعد</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-1">تم إرسال طلب الحجز</h3>
             <p className="text-xs font-semibold text-primary-700 bg-primary-50 inline-block px-3 py-1 rounded-full mb-4">
               Reference: {getBookingReference(confirmedBooking.id)}
             </p>
             <p className="text-sm text-gray-600 mb-5">
-              تم تأكيد موعدك مع <strong>{confirmedBooking.doctorName}</strong> وحُفظ في حسابك.
+              تم إرسال طلب موعدك مع <strong>{confirmedBooking.doctorName}</strong> إلى الطبيب، وهو الآن بانتظار قبول الطبيب.
             </p>
 
             <div className="text-start p-4 bg-gray-50 rounded-xl space-y-2 text-xs border border-gray-100 mb-6">
@@ -534,9 +555,7 @@ export default function DoctorProfilePage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">الحالة</span>
-                <span className="font-semibold text-emerald-700">
-                  {{ confirmed: 'مؤكد', accepted: 'مقبول', cancelled: 'ملغى' }[confirmedBooking.status] || confirmedBooking.status}
-                </span>
+                <StatusBadge status={confirmedBooking.status} />
               </div>
             </div>
 
@@ -552,13 +571,7 @@ export default function DoctorProfilePage() {
                 type="button"
                 onClick={() => {
                   setConfirmedBooking(null);
-                  navigate(
-                    user?.role === 'doctor'
-                      ? '/doctor-dashboard'
-                      : user?.role === 'admin'
-                      ? '/admin-dashboard'
-                      : '/dashboard'
-                  );
+                  navigate(getRoleDashboard(user?.role));
                 }}
                 className="flex-1 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl hover:from-primary-700 hover:to-accent-700 transition-all shadow-md cursor-pointer"
               >

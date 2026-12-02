@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Calendar, User, Clock, MapPin, DollarSign,
@@ -12,30 +12,14 @@ import { useAuth } from '../context/AuthContext';
 import { useBooking } from '../context/BookingContext';
 import { timeSlotLabels } from '../data/mockData';
 import { formatLocalDate, formatDisplayDate, getBookingReference } from '../utils/demoStorage';
+import { canCancelBooking, formatPrice } from '../utils/helpers';
+import StatusBadge from '../components/ui/StatusBadge';
 
 const sidebarItems = [
   { path: '/dashboard', label: 'نظرة عامة', icon: LayoutDashboard },
   { path: '/dashboard/appointments', label: 'مواعيدي', icon: Calendar },
   { path: '/dashboard/profile', label: 'ملفي الشخصي', icon: User },
 ];
-
-function StatusBadge({ status }) {
-  const styles = {
-    confirmed: 'bg-teal-50 text-teal-700 border-teal-200',
-    accepted: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    cancelled: 'bg-red-50 text-red-700 border-red-200',
-  };
-  const labels = {
-    confirmed: 'مؤكد',
-    accepted: 'وافق الطبيب',
-    cancelled: 'ملغى',
-  };
-  return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${styles[status] || styles.confirmed}`}>
-      {labels[status] || status}
-    </span>
-  );
-}
 
 export default function PatientDashboard() {
   const location = useLocation();
@@ -54,6 +38,16 @@ export default function PatientDashboard() {
     gender: user?.gender || 'prefer-not-to-say',
     address: user?.address || '',
   });
+  // Sync the form whenever the user changes (e.g. after a save / re-login).
+  useEffect(() => {
+    setProfileForm({
+      name: user?.name || '',
+      phone: user?.phone || '',
+      dateOfBirth: user?.dateOfBirth || '',
+      gender: user?.gender || 'prefer-not-to-say',
+      address: user?.address || '',
+    });
+  }, [user]);
   const [profileErrors, setProfileErrors] = useState({});
   const [profileSaved, setProfileSaved] = useState(false);
 
@@ -122,6 +116,10 @@ export default function PatientDashboard() {
 
   const handleConfirmCancel = () => {
     if (!bookingToCancel) return;
+    if (!canCancelBooking(bookingToCancel)) {
+      setBookingToCancel(null);
+      return;
+    }
     cancelBooking(bookingToCancel.id);
     setBookingToCancel(null);
   };
@@ -182,7 +180,7 @@ export default function PatientDashboard() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <DollarSign className="w-3.5 h-3.5 text-primary-500" />
-                {booking.price} دولار
+                {formatPrice(booking.price)}
               </span>
               {booking.clinicName && (
                 <span className="inline-flex items-center gap-1.5">
@@ -207,7 +205,7 @@ export default function PatientDashboard() {
             >
               ملف الطبيب
             </Link>
-            {isUpcoming && (
+            {isUpcoming && canCancelBooking(booking) && (
               <button
                 type="button"
                 onClick={() => setBookingToCancel(booking)}
@@ -215,6 +213,9 @@ export default function PatientDashboard() {
               >
                 إلغاء الموعد
               </button>
+            )}
+            {isUpcoming && !canCancelBooking(booking) && (
+              <p className="text-[11px] text-gray-400">لا يمكن الإلغاء قبل أقل من ٢٤ ساعة من الموعد</p>
             )}
           </div>
         </div>
@@ -232,7 +233,7 @@ export default function PatientDashboard() {
             <div>
               <h2 className="text-xl font-bold mb-1">هل تحتاج إلى زيارة اختصاصي؟</h2>
               <p className="text-sm text-primary-50">
-                تصفّح أكثر من ١٦ طبيبًا معتمدًا في ١٢ تخصصًا طبيًا واحجز فورًا.
+                تصفّح ١٦ طبيبًا معتمدًا في ١٢ تخصصًا طبيًا واحجز فورًا.
               </p>
             </div>
             <Link
@@ -336,16 +337,18 @@ export default function PatientDashboard() {
               ))}
             </div>
 
-            <div className="relative w-full md:w-64">
+            <form className="relative w-full md:w-64" onSubmit={(e) => e.preventDefault()}>
+              <label htmlFor="patient-search" className="sr-only">ابحث عن طبيب أو رقم مرجعي</label>
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
+                id="patient-search"
                 type="text"
                 placeholder="ابحث عن طبيب أو رقم مرجعي..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full ps-9 pe-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
-            </div>
+            </form>
           </div>
 
           {filteredAppointments.length > 0 ? (
@@ -356,7 +359,7 @@ export default function PatientDashboard() {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
               <EmptyState
                 icon={Calendar}
-                title={`لم يتم العثور على مواعيد ${tab === 'all' ? '' : tab}`}
+                title={`لم يتم العثور على مواعيد ${{ upcoming: 'القادمة', past: 'السابقة', cancelled: 'الملغاة', all: '' }[tab] || ''}`}
                 description="احجز موعدًا مع أي من اختصاصيينا المعتمدين."
                 action={
                   <Link

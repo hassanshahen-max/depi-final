@@ -1,23 +1,31 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-  Search, ArrowRight, Star, Shield, Clock, Users, CheckCircle,
+  Search, ArrowRight, Star, Shield, Users, CheckCircle,
   Heart, Brain, Eye, Stethoscope, Sparkles, Bone, Baby,
-  Calendar, Award, TrendingUp, Quote,
+  Calendar, Award, Quote, SmilePlus, BrainCircuit, Ear, HeartPulse, Activity,
 } from 'lucide-react';
-import { doctors, specialties, testimonials, stats } from '../data/mockData';
+import { specialties, testimonials, stats } from '../data/mockData';
+import { getStoredDoctors } from '../utils/demoStorage';
 import DoctorCard from '../components/ui/DoctorCard';
 
 const iconMap = {
   Heart, Sparkles, Brain, Bone, Baby, Eye, Stethoscope,
-  SmilePlus: Sparkles, BrainCircuit: Brain, Ear: Stethoscope,
-  HeartPulse: Heart, Activity: TrendingUp,
+  SmilePlus, BrainCircuit, Ear, HeartPulse, Activity,
 };
 
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const featuredDoctors = doctors.filter((d) => d.featured).slice(0, 4);
-  const popularSpecialties = specialties.slice(0, 8);
+  const navigate = useNavigate();
+  // Single source of truth: stored doctors (admin changes are visible here).
+  const allDoctors = useMemo(() => getStoredDoctors(), []);
+  const featuredDoctors = allDoctors.filter((d) => d.featured).slice(0, 4);
+  const popularSpecialties = specialties;
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    navigate(searchQuery.trim() ? `/doctors?search=${encodeURIComponent(searchQuery.trim())}` : '/doctors');
+  };
 
   return (
     <div className="min-h-screen">
@@ -33,7 +41,7 @@ export default function HomePage() {
             <div className="animate-fadeIn">
               <div className="inline-flex items-center gap-2 bg-primary-50 border border-primary-100 rounded-full px-4 py-1.5 mb-6">
                 <span className="w-2 h-2 bg-primary-500 rounded-full animate-pulse" />
-                <span className="text-sm font-medium text-primary-700">موضع ثقة أكثر من ١٥٬٠٠٠ مريض</span>
+                <span className="text-sm font-medium text-primary-700">احجز موعدك بسهولة مع أطباء معتمدين</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight mb-6">
@@ -46,24 +54,26 @@ export default function HomePage() {
               </p>
 
               {/* Search Bar */}
-              <div className="relative max-w-xl mb-8">
+              <form onSubmit={handleSearchSubmit} className="relative max-w-xl mb-8">
+                <label htmlFor="home-search" className="sr-only">ابحث عن طبيب أو تخصص</label>
                 <div className="flex items-center bg-white rounded-2xl shadow-lg border border-gray-100 p-2">
                   <Search className="w-5 h-5 text-gray-400 ms-3" />
                   <input
+                    id="home-search"
                     type="text"
                     placeholder="ابحث عن طبيب أو تخصص..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="flex-1 px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 bg-transparent border-none outline-none"
                   />
-                  <Link
-                    to={searchQuery ? `/doctors?search=${encodeURIComponent(searchQuery)}` : '/doctors'}
+                  <button
+                    type="submit"
                     className="px-6 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-primary-600 to-primary-500 rounded-xl hover:from-primary-700 hover:to-primary-600 transition-all shadow-md"
                   >
                     بحث
-                  </Link>
+                  </button>
                 </div>
-              </div>
+              </form>
 
               <div className="flex flex-wrap gap-3">
                 <Link
@@ -83,9 +93,9 @@ export default function HomePage() {
             </div>
 
             {/* Hero Visual */}
-            <div className="hidden lg:block animate-fadeIn" style={{ animationDelay: '0.2s' }}>
+            <div className="block animate-fadeIn mt-8 lg:mt-0" style={{ animationDelay: '0.2s' }}>
               <div className="relative">
-                <div className="w-full h-96 bg-gradient-to-br from-primary-100 to-accent-100 rounded-3xl flex items-center justify-center overflow-hidden">
+                <div className="w-full h-64 lg:h-96 bg-gradient-to-br from-primary-100 to-accent-100 rounded-3xl flex items-center justify-center overflow-hidden">
                   <div className="relative">
                     <div className="w-48 h-48 bg-gradient-to-br from-primary-400 to-accent-400 rounded-full flex items-center justify-center shadow-2xl">
                       <Stethoscope className="w-24 h-24 text-white" strokeWidth={1.5} />
@@ -108,9 +118,9 @@ export default function HomePage() {
                 {/* Floating stats card */}
                 <div className="absolute -bottom-6 inset-x-6 bg-white rounded-2xl shadow-xl p-4 flex items-center justify-around">
                   {[
-                    { icon: Users, value: '٢٠٠+', label: 'طبيب' },
+                    { icon: Users, value: '١٦+', label: 'طبيب' },
                     { icon: Star, value: '٤٫٨', label: 'التقييم' },
-                    { icon: Award, value: '١٥ ألفًا+', label: 'مريض' },
+                    { icon: Award, value: '١٢', label: 'تخصصًا' },
                   ].map(({ icon: Icon, value, label }) => (
                     <div key={label} className="text-center">
                       <Icon className="w-5 h-5 text-primary-500 mx-auto mb-1" />

@@ -107,8 +107,6 @@ export default function RegisterPage() {
         phone: form.phone.trim(),
         gender: form.gender,
         password: form.password,
-        address: 'نيويورك، نيويورك',
-        dateOfBirth: '',
       });
       if (result.success) {
         navigate('/dashboard', { replace: true });

@@ -1,4 +1,5 @@
 import { doctors as defaultDoctors } from '../data/mockData';
+import { readJSON, writeJSON } from './storage';
 
 const DOCTORS_STORAGE_KEY = 'medicare_doctors';
 const BOOKINGS_STORAGE_KEY = 'medicare_bookings';
@@ -39,7 +40,7 @@ export function formatShortDate(dateStr) {
   });
 }
 
-export function generateAvailabilitySlots() {
+export function generateAvailabilitySlots(doctorId = 0) {
   const availability = {};
   const today = new Date();
   const allSlots = [
@@ -51,40 +52,93 @@ export function generateAvailabilitySlots() {
   for (let i = 1; i <= 14; i++) {
     const date = new Date(today);
     date.setDate(today.getDate() + i);
-    if (date.getDay() === 0) continue;
+    if (date.getDay() === 0) continue; // Sundays are closed
     const dateStr = formatLocalDate(date);
-    availability[dateStr] = allSlots.filter((_, idx) => (idx + i) % 3 !== 0);
+    // Deterministic: same doctor + same offset always gives the same slots.
+    availability[dateStr] = allSlots.filter(
+      (_, idx) => (idx + i + Number(doctorId)) % 3 !== 0
+    );
   }
   return availability;
 }
 
 export function getStoredDoctors() {
-  const stored = localStorage.getItem(DOCTORS_STORAGE_KEY);
-  if (stored) {
-    try {
-      const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    } catch {
-      localStorage.removeItem(DOCTORS_STORAGE_KEY);
-    }
+  const stored = readJSON(DOCTORS_STORAGE_KEY, null);
+  let list;
+  if (Array.isArray(stored)) {
+    list = stored;
+  } else {
+    list = defaultDoctors;
   }
-  localStorage.setItem(DOCTORS_STORAGE_KEY, JSON.stringify(defaultDoctors));
-  return defaultDoctors;
+  // Always return fresh availability, computed from today (local time),
+  // so availability never expires after 14 days and never depends on
+  // when the data was first cached. Stored doctors keep their other fields.
+  return list.map((d) => ({ ...d, availability: generateAvailabilitySlots(d.id) }));
 }
 
 export function saveStoredDoctors(doctorsList) {
-  localStorage.setItem(DOCTORS_STORAGE_KEY, JSON.stringify(doctorsList));
+  // Strip availability before writing: it is derived, not stored data.
+  const stripped = (doctorsList || []).map((d) => {
+    const { availability: _availability, ...rest } = d;
+    return rest;
+  });
+  writeJSON(DOCTORS_STORAGE_KEY, stripped);
 }
 
 export function resetStoredDoctors() {
-  localStorage.setItem(DOCTORS_STORAGE_KEY, JSON.stringify(defaultDoctors));
-  return defaultDoctors;
+  writeJSON(DOCTORS_STORAGE_KEY, defaultDoctors.map((d) => {
+    const { availability: _availability, ...rest } = d;
+    return rest;
+  }));
+  return getStoredDoctors();
+}
+
+// --- Blocked time slots (doctor schedule management) ---
+const BLOCKED_SLOTS_KEY = 'medicare_blocked_slots';
+const blockedKey = (doctorId, date, time) => `${doctorId}|${date}|${time}`;
+
+export function getBlockedSlots() {
+  const stored = readJSON(BLOCKED_SLOTS_KEY, []);
+  return Array.isArray(stored) ? stored : [];
+}
+
+export function isSlotBlocked(doctorId, date, time) {
+  return getBlockedSlots().includes(blockedKey(doctorId, date, time));
+}
+
+export function toggleBlockedSlot(doctorId, date, time) {
+  const key = blockedKey(doctorId, date, time);
+  const list = getBlockedSlots();
+  const idx = list.indexOf(key);
+  if (idx >= 0) list.splice(idx, 1);
+  else list.push(key);
+  writeJSON(BLOCKED_SLOTS_KEY, list);
+  return list;
+}
+
+// --- Contact messages (saved locally in this demo; visible to the admin) ---
+const CONTACT_MESSAGES_KEY = 'medicare_contact_messages';
+
+export function getContactMessages() {
+  const stored = readJSON(CONTACT_MESSAGES_KEY, []);
+  return Array.isArray(stored) ? stored : [];
+}
+
+export function saveContactMessage(msg) {
+  const list = getContactMessages();
+  list.push(msg);
+  writeJSON(CONTACT_MESSAGES_KEY, list);
+  return list;
+}
+
+export function deleteContactMessage(id) {
+  const list = getContactMessages().filter((m) => m.id !== id);
+  writeJSON(CONTACT_MESSAGES_KEY, list);
+  return list;
 }
 
 export function ensureDemoBookingsSeeded() {
-  if (localStorage.getItem(BOOKINGS_STORAGE_KEY) !== null) {
+  if (readJSON(BOOKINGS_STORAGE_KEY, null) !== null) {
     return;
   }
 
@@ -235,7 +289,7 @@ export function ensureDemoBookingsSeeded() {
     },
   ];
 
-  localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(seedBookings));
+  writeJSON(BOOKINGS_STORAGE_KEY, seedBookings);
 }
 
 export function getBookingReference(bookingId) {
