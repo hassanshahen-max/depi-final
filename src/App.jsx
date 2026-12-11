@@ -2,6 +2,8 @@ import { useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { BookingProvider } from './context/BookingContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { getRoleDashboard } from './utils/helpers';
 
 import Navbar from './components/layout/Navbar';
@@ -44,12 +46,13 @@ function PublicLayout({ children }) {
 
 function ProtectedRoute({ allowedRoles, children }) {
   const { user, loading } = useAuth();
+  const { t } = useLanguage();
   const location = useLocation();
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <LoadingSpinner size="lg" text="جارٍ تحميل لوحة التحكم..." />
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-slate-950">
+        <LoadingSpinner size="lg" text={t('app.loadingDashboard')} />
       </div>
     );
   }
@@ -67,11 +70,12 @@ function ProtectedRoute({ allowedRoles, children }) {
 
 function GuestOnlyRoute({ children }) {
   const { user, loading } = useAuth();
+  const { t } = useLanguage();
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <LoadingSpinner size="md" text="جارٍ التحقق من الجلسة..." />
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-slate-950">
+        <LoadingSpinner size="md" text={t('app.checkingSession')} />
       </div>
     );
   }
@@ -84,26 +88,27 @@ function GuestOnlyRoute({ children }) {
 }
 
 function NotFoundPage() {
+  const { t } = useLanguage();
   return (
-    <div className="min-h-[70vh] flex items-center justify-center bg-gray-50 pt-20 px-4">
+    <div className="min-h-[70vh] flex items-center justify-center bg-gray-50 dark:bg-slate-800 pt-20 px-4">
       <div className="text-center max-w-md">
         <p className="text-6xl font-bold gradient-text mb-3">404</p>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">الصفحة غير موجودة</h1>
-        <p className="text-sm text-gray-600 mb-6">
-          الصفحة التي تبحث عنها غير موجودة أو تم نقلها.
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-2">{t('notfound.title')}</h1>
+        <p className="text-sm text-gray-600 dark:text-slate-300 mb-6">
+          {t('notfound.desc')}
         </p>
         <div className="flex justify-center gap-3">
           <Link
             to="/"
             className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl shadow-md hover:from-primary-700 hover:to-accent-700 transition-all"
           >
-            العودة إلى الرئيسية
+            {t('notfound.home')}
           </Link>
           <Link
             to="/doctors"
-            className="px-5 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+            className="px-5 py-2.5 text-sm font-semibold text-gray-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
           >
-            تصفح الأطباء
+            {t('notfound.doctors')}
           </Link>
         </div>
       </div>
@@ -111,20 +116,25 @@ function NotFoundPage() {
   );
 }
 
+function PageLoadingFallback() {
+  const { t } = useLanguage();
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-slate-950">
+      <LoadingSpinner size="lg" text={t('app.loadingPage')} />
+    </div>
+  );
+}
+
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <BookingProvider>
+    <LanguageProvider>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <BookingProvider>
           <ScrollToTop />
           <ErrorBoundary>
-            <Suspense
-              fallback={
-                <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                  <LoadingSpinner size="lg" text="جارٍ تحميل الصفحة..." />
-                </div>
-              }
-            >
+            <Suspense fallback={<PageLoadingFallback />}>
               <Routes>
                 <Route
                   path="/"
@@ -273,8 +283,10 @@ export default function App() {
               </Routes>
             </Suspense>
           </ErrorBoundary>
-        </BookingProvider>
-      </AuthProvider>
-    </BrowserRouter>
+          </BookingProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
+    </LanguageProvider>
   );
 }

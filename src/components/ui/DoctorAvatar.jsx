@@ -1,4 +1,7 @@
+import { useLanguage } from '../../context/LanguageContext';
+
 export default function DoctorAvatar({ name, gender, size = 'md' }) {
+  const { lang } = useLanguage();
   const sizes = {
     sm: 'w-10 h-10 text-sm',
     md: 'w-12 h-12 text-base',
@@ -16,7 +19,7 @@ export default function DoctorAvatar({ name, gender, size = 'md' }) {
     .filter((n) => !['Dr.', 'د.', 'دكتور', 'دكتورة'].includes(n))
     .map((n) => n.charAt(0))
     .join('')
-    .slice(0, 2) || 'ط';
+    .slice(0, 2) || (lang === 'en' ? 'D' : 'ط');
 
   return (
     <div className={`${sizes[size]} rounded-2xl bg-gradient-to-br ${colors} flex items-center justify-center shrink-0 shadow-md`}>

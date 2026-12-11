@@ -12,7 +12,18 @@ export function getRoleDashboard(role) {
 }
 
 export function formatPrice(price) {
-  return `${price} دولار`;
+  let lang = 'ar';
+  try {
+    // medicare_lang is stored JSON-encoded (writeJSON), so parse it.
+    try {
+      lang = JSON.parse(localStorage.getItem('medicare_lang')) || 'ar';
+    } catch {
+      lang = 'ar';
+    }
+  } catch {
+    lang = 'ar';
+  }
+  return lang === 'en' ? `$${price}` : `${price} دولار`;
 }
 
 export function splitLanguages(value) {

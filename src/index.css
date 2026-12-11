@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Class-based dark mode: the `dark` class on <html> (toggled by ThemeContext). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-primary-50: #f0fdfa;
   --color-primary-100: #ccfbf1;
@@ -37,6 +40,22 @@ body {
   background-color: #ffffff;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dark mode page base (light design untouched). */
+.dark body {
+  color: #f1f5f9;
+  background-color: #0f172a;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
 }
 
 input[type="email"],

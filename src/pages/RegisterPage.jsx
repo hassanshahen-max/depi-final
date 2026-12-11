@@ -5,6 +5,7 @@ import {
   User, Phone, ArrowLeft, CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -23,6 +24,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   const { register } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const fieldRefs = {
@@ -37,24 +39,24 @@ export default function RegisterPage() {
     const val = (value ?? '').trim();
     switch (field) {
       case 'name':
-        if (!val) return 'الاسم الكامل مطلوب';
-        if (val.length < 2) return 'يجب ألا يقل الاسم عن حرفين';
+        if (!val) return 'auth.errNameRequired';
+        if (val.length < 2) return 'auth.errNameShort';
         return '';
       case 'email':
-        if (!val) return 'البريد الإلكتروني مطلوب';
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return 'يرجى إدخال بريد إلكتروني صحيح';
+        if (!val) return 'auth.errEmailRequired';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return 'auth.errEmailInvalid';
         return '';
       case 'phone':
-        if (!val) return 'رقم الهاتف مطلوب';
-        if (val.replace(/\D/g, '').length < 7) return 'يرجى إدخال رقم هاتف صحيح';
+        if (!val) return 'auth.errPhoneRequired';
+        if (val.replace(/\D/g, '').length < 7) return 'auth.errPhoneInvalid';
         return '';
       case 'password':
-        if (!value) return 'كلمة المرور مطلوبة';
-        if (value.length < 6) return 'يجب ألا تقل كلمة المرور عن ٦ أحرف';
+        if (!value) return 'auth.errPassRequired';
+        if (value.length < 6) return 'auth.errPassShort';
         return '';
       case 'confirmPassword':
-        if (!value) return 'يرجى تأكيد كلمة المرور';
-        if (value !== currentForm.password) return 'كلمتا المرور غير متطابقتين';
+        if (!value) return 'auth.errConfirmRequired';
+        if (value !== currentForm.password) return 'auth.errConfirmMismatch';
         return '';
       default:
         return '';
@@ -113,8 +115,8 @@ export default function RegisterPage() {
       } else {
         setServerError(
           result.error === 'Email already registered'
-            ? 'هذا البريد الإلكتروني مسجل بالفعل'
-            : result.error || 'تعذر إنشاء الحساب'
+            ? 'auth.errEmailRegistered'
+            : result.error || 'auth.errCreateFailed'
         );
       }
       setLoading(false);
@@ -124,49 +126,49 @@ export default function RegisterPage() {
   const inputClass = (field, hasRightIcon = false) =>
     `w-full ps-10 ${hasRightIcon ? 'pe-11' : 'pe-4'} py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 transition-all ${
       errors[field] && touched[field]
-        ? 'border-red-400 focus:ring-red-200'
-        : 'border-gray-200 focus:ring-primary-500 focus:border-transparent'
+        ? 'border-red-400 focus:ring-red-200 dark:focus:ring-red-800'
+        : 'border-gray-200 dark:border-slate-700 focus:ring-primary-500 focus:border-transparent'
     }`;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary-50 via-white to-accent-50 px-4 py-12">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary-50 dark:from-slate-900 via-white dark:via-slate-950 to-accent-50 dark:to-slate-900 px-4 py-12">
       <div className="w-full max-w-md animate-fadeIn">
         <div className="flex items-center justify-between mb-6">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-primary-700 transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            العودة إلى الصفحة الرئيسية
+            {t('auth.backHome')}
           </Link>
           <Link to="/" className="inline-flex items-center gap-2">
             <div className="w-9 h-9 bg-gradient-to-br from-primary-500 to-accent-500 rounded-xl flex items-center justify-center shadow-md">
               <Heart className="w-5 h-5 text-white" fill="white" />
             </div>
-            <span className="text-xl font-bold text-gray-900">
-              Medi<span className="text-primary-600">Care</span>
+            <span className="text-xl font-bold text-gray-900 dark:text-slate-100">
+              Medi<span className="text-primary-600 dark:text-primary-400">Care</span>
             </span>
           </Link>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-7 sm:p-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">إنشاء حساب مريض</h1>
-          <p className="text-sm text-gray-500 mb-6">انضم إلى ميدي كير لحجز مواعيد العيادات وإدارتها</p>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-100 dark:border-slate-800 p-7 sm:p-8">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-1">{t('auth.registerTitle')}</h1>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mb-6">{t('auth.registerSubtitle')}</p>
 
           {serverError && (
-            <div role="alert" className="mb-5 p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2.5">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-              <p className="text-sm text-red-700">{serverError}</p>
+            <div role="alert" className="mb-5 p-3.5 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-xl flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
+              <p className="text-sm text-red-700 dark:text-red-300">{t(serverError)}</p>
             </div>
           )}
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
-              <label htmlFor="reg-name" className="block text-sm font-medium text-gray-700 mb-1.5">
-                الاسم الكامل
+              <label htmlFor="reg-name" className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1.5">
+                {t('auth.nameLabel')}
               </label>
               <div className="relative">
-                <User className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <User className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500 pointer-events-none" />
                 <input
                   ref={fieldRefs.name}
                   id="reg-name"
@@ -179,23 +181,23 @@ export default function RegisterPage() {
                   onBlur={() => handleBlur('name')}
                   aria-invalid={Boolean(errors.name && touched.name)}
                   aria-describedby={errors.name && touched.name ? 'reg-name-error' : undefined}
-                  placeholder="أحمد علي"
+                  placeholder={t('auth.namePlaceholder')}
                   className={inputClass('name')}
                 />
               </div>
               {errors.name && touched.name && (
-                <p id="reg-name-error" role="alert" className="text-xs text-red-600 mt-1">
-                  {errors.name}
+                <p id="reg-name-error" role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {t(errors.name)}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1.5">
-                البريد الإلكتروني
+              <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1.5">
+                {t('auth.emailLabel')}
               </label>
               <div className="relative">
-                <Mail className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <Mail className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500 pointer-events-none" />
                 <input
                   ref={fieldRefs.email}
                   id="reg-email"
@@ -216,19 +218,19 @@ export default function RegisterPage() {
                 />
               </div>
               {errors.email && touched.email && (
-                <p id="reg-email-error" role="alert" className="text-xs text-red-600 mt-1">
-                  {errors.email}
+                <p id="reg-email-error" role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {t(errors.email)}
                 </p>
               )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="reg-phone" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  رقم الهاتف
+                <label htmlFor="reg-phone" className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1.5">
+                  {t('auth.phoneLabel')}
                 </label>
                 <div className="relative">
-                  <Phone className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                  <Phone className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500 pointer-events-none" />
                   <input
                     ref={fieldRefs.phone}
                     id="reg-phone"
@@ -246,36 +248,36 @@ export default function RegisterPage() {
                   />
                 </div>
                 {errors.phone && touched.phone && (
-                  <p id="reg-phone-error" role="alert" className="text-xs text-red-600 mt-1">
-                    {errors.phone}
+                  <p id="reg-phone-error" role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
+                    {t(errors.phone)}
                   </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="reg-gender" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  الجنس
+                <label htmlFor="reg-gender" className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1.5">
+                  {t('auth.genderLabel')}
                 </label>
                 <select
                   id="reg-gender"
                   name="gender"
                   value={form.gender}
                   onChange={(e) => updateField('gender', e.target.value)}
-                  className="w-full px-3.5 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="w-full px-3.5 py-3 text-sm bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 >
-                  <option value="prefer-not-to-say">أفضل عدم الإفصاح</option>
-                  <option value="female">أنثى</option>
-                  <option value="male">ذكر</option>
+                  <option value="prefer-not-to-say">{t('auth.genderPrefer')}</option>
+                  <option value="female">{t('auth.genderFemale')}</option>
+                  <option value="male">{t('auth.genderMale')}</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label htmlFor="reg-password" className="block text-sm font-medium text-gray-700 mb-1.5">
-                كلمة المرور
+              <label htmlFor="reg-password" className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1.5">
+                {t('auth.passwordLabel')}
               </label>
               <div className="relative">
-                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500 pointer-events-none" />
                 <input
                   ref={fieldRefs.password}
                   id="reg-password"
@@ -288,35 +290,35 @@ export default function RegisterPage() {
                   onBlur={() => handleBlur('password')}
                   aria-invalid={Boolean(errors.password && touched.password)}
                   aria-describedby={errors.password && touched.password ? 'reg-password-error' : 'reg-password-hint'}
-                  placeholder="٦ أحرف على الأقل"
+                  placeholder={t('auth.passwordPlaceholderReg')}
                   className={inputClass('password', true)}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-pressed={showPassword}
-                  aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-md cursor-pointer"
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 rounded-md cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              <p id="reg-password-hint" className="text-[11px] text-gray-400 mt-1">
-                يجب ألا يقل الطول عن ٦ أحرف.
+              <p id="reg-password-hint" className="text-[11px] text-gray-400 dark:text-slate-500 mt-1">
+                {t('auth.passwordHint')}
               </p>
               {errors.password && touched.password && (
-                <p id="reg-password-error" role="alert" className="text-xs text-red-600 mt-1">
-                  {errors.password}
+                <p id="reg-password-error" role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {t(errors.password)}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="reg-confirm-password" className="block text-sm font-medium text-gray-700 mb-1.5">
-                تأكيد كلمة المرور
+              <label htmlFor="reg-confirm-password" className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1.5">
+                {t('auth.confirmPasswordLabel')}
               </label>
               <div className="relative">
-                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500 pointer-events-none" />
                 <input
                   ref={fieldRefs.confirmPassword}
                   id="reg-confirm-password"
@@ -331,29 +333,29 @@ export default function RegisterPage() {
                   aria-describedby={
                     errors.confirmPassword && touched.confirmPassword ? 'reg-confirm-error' : undefined
                   }
-                  placeholder="أعد إدخال كلمة المرور"
+                  placeholder={t('auth.confirmPasswordPlaceholder')}
                   className={inputClass('confirmPassword', true)}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((s) => !s)}
                   aria-pressed={showConfirmPassword}
-                  aria-label={showConfirmPassword ? 'إخفاء تأكيد كلمة المرور' : 'إظهار تأكيد كلمة المرور'}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-md cursor-pointer"
+                  aria-label={showConfirmPassword ? t('auth.hideConfirmPassword') : t('auth.showConfirmPassword')}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 rounded-md cursor-pointer"
                 >
                   {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
               {errors.confirmPassword && touched.confirmPassword && (
-                <p id="reg-confirm-error" role="alert" className="text-xs text-red-600 mt-1">
-                  {errors.confirmPassword}
+                <p id="reg-confirm-error" role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {t(errors.confirmPassword)}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-xl text-xs text-gray-500">
-              <CheckCircle2 className="w-4 h-4 text-primary-600 shrink-0" />
-              <span>يحفظ التسجيل التجريبي ملفك الشخصي محليًا في متصفحك.</span>
+            <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-slate-800 rounded-xl text-xs text-gray-500 dark:text-slate-400">
+              <CheckCircle2 className="w-4 h-4 text-primary-600 dark:text-primary-400 shrink-0" />
+              <span>{t('auth.registerNote')}</span>
             </div>
 
             <button
@@ -361,14 +363,14 @@ export default function RegisterPage() {
               disabled={loading}
               className="w-full py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl hover:from-primary-700 hover:to-accent-700 transition-all shadow-md hover:shadow-lg disabled:opacity-60 cursor-pointer"
             >
-              {loading ? 'جارٍ إنشاء الحساب...' : 'إنشاء حساب'}
+              {loading ? t('auth.creating') : t('auth.registerBtn')}
             </button>
           </form>
 
-          <p className="text-sm text-gray-500 text-center mt-6">
-            لديك حساب بالفعل؟{' '}
-            <Link to="/login" className="text-primary-600 font-semibold hover:text-primary-700">
-              تسجيل الدخول
+          <p className="text-sm text-gray-500 dark:text-slate-400 text-center mt-6">
+            {t('auth.hasAccount')}{' '}
+            <Link to="/login" className="text-primary-600 dark:text-primary-400 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
+              {t('auth.loginLink')}
             </Link>
           </p>
         </div>

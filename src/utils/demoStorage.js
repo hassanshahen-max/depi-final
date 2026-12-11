@@ -17,11 +17,21 @@ export function getOffsetDateString(offsetDays) {
   return formatLocalDate(date);
 }
 
-export function formatDisplayDate(dateStr) {
+// Language stored by the language toggle (medicare_lang); defaults to Arabic.
+function currentLang() {
+  // medicare_lang is stored JSON-encoded (writeJSON), so '"en"' not 'en'.
+  return readJSON('medicare_lang', 'ar');
+}
+
+function dateLocale(lang) {
+  return (lang || currentLang()) === 'en' ? 'en-US' : 'ar-EG';
+}
+
+export function formatDisplayDate(dateStr, lang) {
   if (!dateStr) return '';
   const date = new Date(`${dateStr}T00:00:00`);
   if (Number.isNaN(date.getTime())) return dateStr;
-  return date.toLocaleDateString('ar-EG', {
+  return date.toLocaleDateString(dateLocale(lang), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -29,35 +39,97 @@ export function formatDisplayDate(dateStr) {
   });
 }
 
-export function formatShortDate(dateStr) {
+export function formatShortDate(dateStr, lang) {
   if (!dateStr) return '';
   const date = new Date(`${dateStr}T00:00:00`);
   if (Number.isNaN(date.getTime())) return dateStr;
-  return date.toLocaleDateString('ar-EG', {
+  return date.toLocaleDateString(dateLocale(lang), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
   });
 }
 
-export function generateAvailabilitySlots(doctorId = 0) {
+// Format an 'HH:MM' slot as a 12-hour localized label, e.g. '٩:٠٠ ص' / '9:00 AM'.
+// Works for any time the doctor's schedule produces, not just the old fixed slots.
+export function formatTimeLabel(timeStr, lang) {
+  if (!timeStr) return '';
+  const [h, m] = String(timeStr).split(':').map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return timeStr;
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  return d.toLocaleTimeString(dateLocale(lang), { hour: 'numeric', minute: '2-digit' });
+}
+
+// --- Weekly schedules (stored on the doctor record) ---
+// Keyed by JS day-of-week: 0 = Sunday .. 6 = Saturday.
+// Each day: { active: boolean, ranges: [{ start: 'HH:MM', end: 'HH:MM' }] }.
+export const DEFAULT_SCHEDULE = {
+  0: { active: false, ranges: [] },
+  1: { active: true, ranges: [{ start: '09:00', end: '12:00' }, { start: '14:00', end: '18:00' }] },
+  2: { active: true, ranges: [{ start: '09:00', end: '12:00' }, { start: '14:00', end: '18:00' }] },
+  3: { active: true, ranges: [{ start: '09:00', end: '12:00' }, { start: '14:00', end: '18:00' }] },
+  4: { active: true, ranges: [{ start: '09:00', end: '12:00' }, { start: '14:00', end: '18:00' }] },
+  5: { active: true, ranges: [{ start: '09:00', end: '12:00' }, { start: '14:00', end: '18:00' }] },
+  6: { active: true, ranges: [{ start: '09:00', end: '12:00' }, { start: '14:00', end: '18:00' }] },
+};
+
+export function getDoctorSchedule(doctor) {
+  const stored = doctor?.schedule;
+  if (!stored || typeof stored !== 'object') return DEFAULT_SCHEDULE;
+  // Merge with the default so a partial schedule still behaves sensibly.
+  const merged = {};
+  for (let d = 0; d <= 6; d++) {
+    const day = stored[d];
+    merged[d] =
+      day && typeof day === 'object'
+        ? {
+            active: day.active !== false,
+            ranges: Array.isArray(day.ranges) ? day.ranges : [],
+          }
+        : DEFAULT_SCHEDULE[d];
+  }
+  return merged;
+}
+
+function toMinutes(timeStr) {
+  const [h, m] = String(timeStr || '').split(':').map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return NaN;
+  return h * 60 + m;
+}
+
+function slotsForRange(start, end) {
+  const from = toMinutes(start);
+  const to = toMinutes(end);
+  if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) return [];
+  const out = [];
+  for (let m = from; m + 30 <= to; m += 30) {
+    out.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  }
+  return out;
+}
+
+// Availability is DERIVED from the doctor's weekly schedule (never stored):
+// 30-minute slots for the next 14 days, skipping inactive days. The schedule
+// IS the slots — no arbitrary filtering. A full-day range (00:00-23:30)
+// produces 48 slots.
+export function generateAvailabilitySlots(doctor = {}) {
+  const schedule = getDoctorSchedule(doctor);
   const availability = {};
   const today = new Date();
-  const allSlots = [
-    '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
-    '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
-    '17:00', '17:30',
-  ];
 
   for (let i = 1; i <= 14; i++) {
     const date = new Date(today);
     date.setDate(today.getDate() + i);
-    if (date.getDay() === 0) continue; // Sundays are closed
-    const dateStr = formatLocalDate(date);
-    // Deterministic: same doctor + same offset always gives the same slots.
-    availability[dateStr] = allSlots.filter(
-      (_, idx) => (idx + i + Number(doctorId)) % 3 !== 0
-    );
+    const day = schedule[date.getDay()];
+    if (!day || !day.active) continue;
+    const slots = [];
+    for (const range of day.ranges || []) {
+      slots.push(...slotsForRange(range.start, range.end));
+    }
+    if (slots.length > 0) {
+      availability[formatLocalDate(date)] = slots;
+    }
   }
   return availability;
 }
@@ -73,7 +145,7 @@ export function getStoredDoctors() {
   // Always return fresh availability, computed from today (local time),
   // so availability never expires after 14 days and never depends on
   // when the data was first cached. Stored doctors keep their other fields.
-  return list.map((d) => ({ ...d, availability: generateAvailabilitySlots(d.id) }));
+  return list.map((d) => ({ ...d, availability: generateAvailabilitySlots(d) }));
 }
 
 export function saveStoredDoctors(doctorsList) {
